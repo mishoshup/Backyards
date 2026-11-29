@@ -10,6 +10,8 @@ mod pipeline;
 mod post;
 mod prompt;
 mod prompt_file;
+mod removal;
+mod roast;
 mod runner;
 mod text;
 mod tools;
@@ -40,4 +42,5 @@ pub use prompt::{
     RuleFile, build_rule_checklist, build_system_prompt, build_user_prompt,
     collect_allowed_rule_identifiers, load_reviewer_instructions, load_rule_files,
 };
+pub use roast::{CorePrompts, RoastError, compose_prompts, parse_roast_violations};
 pub use tools::{ToolError, ToolRunner, tool_definitions};

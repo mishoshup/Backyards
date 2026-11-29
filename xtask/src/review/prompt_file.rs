@@ -4,8 +4,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::report::{GateError, write_report_line};
+use crate::report::GateError;
 use crate::review::ReviewerMode;
+use crate::review::removal::report_removal_result;
 
 const PROMPT_FILE_MODE: u32 = 0o600;
 static NEXT_SEQUENCE: AtomicUsize = AtomicUsize::new(0);
@@ -52,27 +53,25 @@ impl Drop for PromptFile {
 }
 
 fn report_removal_failure(path: &Path) {
-    if let Err(failure) = std::fs::remove_file(path) {
-        drop(write_report_line(&format!(
-            "could not remove {}: {failure}",
-            path.display()
-        )));
-    }
+    report_removal_result(path, std::fs::remove_file(path));
 }
 
 fn build_unique_path(mode: ReviewerMode) -> PathBuf {
+    build_unique_temporary_path(&format!("backyards-review-{}", mode.label()), ".prompt")
+}
+
+pub fn build_unique_temporary_path(prefix: &str, suffix: &str) -> PathBuf {
     let nanoseconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
     std::env::temp_dir().join(format!(
-        "backyards-review-{}-{}-{nanoseconds}-{}.prompt",
-        mode.label(),
+        "{prefix}-{}-{nanoseconds}-{}{suffix}",
         std::process::id(),
         NEXT_SEQUENCE.fetch_add(1, Ordering::SeqCst)
     ))
 }
 
-fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
+pub fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)

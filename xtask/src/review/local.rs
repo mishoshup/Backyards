@@ -10,6 +10,8 @@ use crate::review::pipeline::{ReviewContext, load_review_context};
 use crate::review::post::{ValidationOutcome, validate_answer};
 use crate::review::prompt::build_review_prompts;
 use crate::review::prompt_file::PromptFile;
+use crate::review::removal::keep_output_unless_removal_failed;
+use crate::review::roast::{RoastError, RoastOptions, run_roast_review};
 use crate::review::runner::{ReviewRunner, claude_tools};
 use crate::review::worker::{ReviewerResult, run_bounded_shards, run_each_reviewer_mode};
 use crate::workspace::{Repository, capture_command, capture_command_with_input_file};
@@ -27,8 +29,31 @@ pub struct LocalOptions {
 pub fn run_local_review(repository: &Repository, options: &LocalOptions) -> Result<(), GateError> {
     let diff = read_local_diff(repository, &options.base_reference)?;
     let context = load_review_context(repository, diff)?;
-    let outcomes = run_both_reviewers(repository, options, &context);
+    let outcomes = run_selected_runner(repository, options, &context);
     report_outcomes(&outcomes)
+}
+
+fn run_selected_runner(
+    repository: &Repository,
+    options: &LocalOptions,
+    context: &ReviewContext<'_>,
+) -> Vec<ReviewerResult> {
+    match options.runner {
+        ReviewRunner::Roast => vec![(
+            ReviewerMode::Holistic,
+            run_roast_review(repository, &build_roast_options(options), context),
+        )],
+        ReviewRunner::Opencode | ReviewRunner::Claude => {
+            run_both_reviewers(repository, options, context)
+        }
+    }
+}
+
+fn build_roast_options(options: &LocalOptions) -> RoastOptions {
+    RoastOptions {
+        base_reference: options.base_reference.clone(),
+        model: options.model.clone(),
+    }
 }
 
 fn run_both_reviewers(
@@ -134,7 +159,7 @@ fn review_diff_text(
     let prompt_file = PromptFile::create(mode, &format!("{}\n\n{}", prompts.system, prompts.user))?;
     let output = run_model_process(repository, options, mode, prompt_file.path());
     let removal = prompt_file.remove();
-    let output = report_removal_before_failure(output, removal)?;
+    let output = keep_output_unless_removal_failed("the model answer", output, removal)?;
     let answer = parse_answer(&output)?;
     Ok(validate_answer(
         answer,
@@ -142,24 +167,6 @@ fn review_diff_text(
         &context.added,
         &context.rules,
     ))
-}
-
-fn report_removal_before_failure(
-    output: Result<String, GateError>,
-    removal: Result<(), GateError>,
-) -> Result<String, GateError> {
-    match (output, removal) {
-        (Ok(text), Ok(())) => Ok(text),
-        (Ok(_), Err(removal_failure)) => {
-            write_report_line("the model answer was discarded because prompt file removal failed")?;
-            Err(removal_failure)
-        }
-        (Err(run_failure), Ok(())) => Err(run_failure),
-        (Err(run_failure), Err(removal_failure)) => {
-            write_report_line(&removal_failure.to_string())?;
-            Err(run_failure)
-        }
-    }
 }
 
 fn run_model_process(
@@ -171,6 +178,7 @@ fn run_model_process(
     match options.runner {
         ReviewRunner::Opencode => run_opencode(repository, options, mode, prompt_path),
         ReviewRunner::Claude => run_claude(repository, options, mode, prompt_path),
+        ReviewRunner::Roast => Err(RoastError::WholeDiffRunner.into()),
     }
 }
 

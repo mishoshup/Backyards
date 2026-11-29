@@ -28,6 +28,8 @@ pub enum GateError {
         command: String,
         source: std::io::Error,
     },
+    #[error("{command} wrote more than {limit} bytes to standard output")]
+    OutputTooLarge { command: String, limit: usize },
     #[error("{command} exited with {status}: {stderr}")]
     CommandFailed {
         command: String,

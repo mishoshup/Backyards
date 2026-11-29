@@ -4,6 +4,7 @@ use crate::review::ReviewerMode;
 
 const OPENCODE_DEFAULT_MODEL: &str = "opencode/big-pickle";
 const CLAUDE_DEFAULT_MODEL: &str = "sonnet";
+const ROAST_DEFAULT_MODEL: &str = "deepseek/deepseek-v4-flash";
 const NO_TOOLS: &str = "";
 const HOLISTIC_TOOLS: &str = "Read,Grep,Glob";
 
@@ -11,6 +12,7 @@ const HOLISTIC_TOOLS: &str = "Read,Grep,Glob";
 pub enum ReviewRunner {
     Opencode,
     Claude,
+    Roast,
 }
 
 impl ReviewRunner {
@@ -19,6 +21,7 @@ impl ReviewRunner {
         match self {
             Self::Opencode => OPENCODE_DEFAULT_MODEL,
             Self::Claude => CLAUDE_DEFAULT_MODEL,
+            Self::Roast => ROAST_DEFAULT_MODEL,
         }
     }
 
@@ -27,6 +30,7 @@ impl ReviewRunner {
         match self {
             Self::Opencode => "opencode",
             Self::Claude => "claude",
+            Self::Roast => "roast",
         }
     }
 }

@@ -27,6 +27,8 @@ mod review_posting;
 #[cfg(test)]
 mod review_prompt;
 #[cfg(test)]
+mod review_roast;
+#[cfg(test)]
 mod review_shards;
 #[cfg(test)]
 mod review_tools;
@@ -34,3 +36,5 @@ mod review_tools;
 mod workflow_policy;
 #[cfg(test)]
 mod workspace_children;
+#[cfg(test)]
+mod workspace_isolated;

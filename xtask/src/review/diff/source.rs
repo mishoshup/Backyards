@@ -44,6 +44,14 @@ pub fn read_local_diff(repository: &Repository, base_reference: &str) -> Result<
     Ok(diff)
 }
 
+pub fn resolve_merge_base_commit(
+    repository: &Repository,
+    base_reference: &str,
+) -> Result<String, GateError> {
+    let merge_base = find_merge_base(repository, base_reference)?;
+    Ok(merge_base.trim().to_owned())
+}
+
 fn find_merge_base(repository: &Repository, base_reference: &str) -> Result<String, GateError> {
     capture_command(
         repository.root(),
