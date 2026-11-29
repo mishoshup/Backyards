@@ -109,8 +109,10 @@ fn build_settings(options: &RoastOptions) -> Result<RoastSettings, GateError> {
 }
 
 fn read_endpoint() -> Result<String, GateError> {
-    let configured = read_variable(ENDPOINT_VARIABLE)?;
-    Ok(configured.map_or_else(|| DEFAULT_ENDPOINT.to_owned(), |(_, value)| value))
+    let configured = read_variable(ENDPOINT_VARIABLE)?
+        .map(|(_, value)| value.trim().to_owned())
+        .filter(|value| !value.is_empty());
+    Ok(configured.unwrap_or_else(|| DEFAULT_ENDPOINT.to_owned()))
 }
 
 fn run_roast(
