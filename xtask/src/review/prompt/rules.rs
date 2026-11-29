@@ -39,14 +39,16 @@ pub fn load_rule_files(repository: &Repository) -> Result<Vec<RuleFile>, GateErr
 pub fn build_rule_checklist(rules: &[RuleFile]) -> String {
     rules
         .iter()
-        .map(|rule| {
-            format!(
-                "- {}: {} ({})",
-                rule.identifier, rule.heading, rule.file_name
-            )
-        })
+        .map(describe_checklist_entry)
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+fn describe_checklist_entry(rule: &RuleFile) -> String {
+    format!(
+        "- {}: {} ({})",
+        rule.identifier, rule.heading, rule.file_name
+    )
 }
 
 #[must_use]

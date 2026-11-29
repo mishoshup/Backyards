@@ -4,6 +4,8 @@ use crate::review::github::{BOT_LOGIN, GitHub, ProgressComment, StatusState, Sta
 use crate::review::pipeline::options::ReviewRun;
 use crate::review::post::{DroppedFinding, ValidationOutcome};
 
+pub const IN_PROGRESS_REACTION: &str = "eyes";
+const APPROVAL_REACTION: &str = "+1";
 const MAXIMUM_LISTED_DROPPED: usize = 20;
 
 pub struct ReviewSummary {
@@ -132,12 +134,12 @@ fn update_comment_and_reactions(
     )?;
     report_if_failed(
         "in-progress reaction removal",
-        github.remove_comment_reaction(&comment.identifier, "eyes", BOT_LOGIN),
+        github.remove_comment_reaction(&comment.identifier, IN_PROGRESS_REACTION, BOT_LOGIN),
     )?;
     if should_approve {
         report_if_failed(
             "approval reaction",
-            github.add_comment_reaction(&comment.identifier, "+1"),
+            github.add_comment_reaction(&comment.identifier, APPROVAL_REACTION),
         )?;
     }
     Ok(())

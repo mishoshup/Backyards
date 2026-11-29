@@ -5,6 +5,7 @@ use serde::Deserialize;
 
 use crate::review::tools::error::ToolError;
 use crate::review::tools::limits::{MAXIMUM_LISTED_FILES, render_capped_lines};
+use crate::review::tools::pattern::compile_pattern;
 use crate::workspace::capture_command_limited;
 
 #[derive(Debug, Deserialize)]
@@ -59,9 +60,7 @@ fn reject_oversized_listing(listing: &str) -> Result<(), ToolError> {
 
 fn compile_glob(glob: &str) -> Result<Regex, ToolError> {
     let translated = translate_glob(glob);
-    Regex::new(&format!("^{translated}$")).map_err(|source| ToolError::InvalidPattern {
-        reason: source.to_string(),
-    })
+    compile_pattern(&format!("^{translated}$"))
 }
 
 fn translate_double_star(

@@ -2,7 +2,7 @@ use std::io::Write;
 
 use crate::review::error::ReviewError;
 use crate::review::model::{
-    ChatMessage, ChatRequest, ModelClient, ModelReply, ReviewAnswer, Role, parse_answer,
+    ChatMessage, ChatRequest, ModelClient, ModelReply, ReviewAnswer, Role, ToolCall, parse_answer,
 };
 use crate::review::tools::{ToolRunner, tool_definitions};
 
@@ -80,16 +80,18 @@ fn round_limit_error() -> ReviewError {
     }
 }
 
+fn answer_tool_call(runner: ToolRunner<'_>, call: &ToolCall) -> ChatMessage {
+    ChatMessage::tool_result(
+        call.id.clone(),
+        runner.run(&call.function.name, &call.function.arguments),
+    )
+}
+
 fn answer_tool_calls(runner: ToolRunner<'_>, messages: &mut Vec<ChatMessage>, reply: ModelReply) {
     let results: Vec<ChatMessage> = reply
         .tool_calls
         .iter()
-        .map(|call| {
-            ChatMessage::tool_result(
-                call.id.clone(),
-                runner.run(&call.function.name, &call.function.arguments),
-            )
-        })
+        .map(|call| answer_tool_call(runner, call))
         .collect();
     messages.push(ChatMessage::assistant_with_calls(
         reply.content,

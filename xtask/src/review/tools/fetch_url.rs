@@ -3,6 +3,7 @@ use serde::Deserialize;
 
 use crate::review::tools::error::ToolError;
 use crate::review::tools::limits::{FETCH_TIMEOUT, MAXIMUM_FETCH_BYTES, truncate_output};
+use crate::review::tools::pattern::compile_pattern;
 
 const ALLOWED_HOSTS_TEXT: &str = include_str!("allowed_fetch_hosts.txt");
 const HTTPS_PREFIX: &str = "https://";
@@ -23,16 +24,16 @@ pub fn allowed_hosts() -> Vec<&'static str> {
 }
 
 pub fn fetch_url(arguments: &FetchUrlArguments) -> Result<String, ToolError> {
-    extract_allowed_host(&arguments.url)?;
+    ensure_allowed_host(&arguments.url)?;
     let page = download_page(&arguments.url)?;
     Ok(truncate_output(&reduce_to_text(&page)?))
 }
 
-fn extract_allowed_host(url: &str) -> Result<String, ToolError> {
+fn ensure_allowed_host(url: &str) -> Result<(), ToolError> {
     let remainder = url.strip_prefix(HTTPS_PREFIX).ok_or(ToolError::OnlyHttps)?;
     let host = remainder.split(['/', '?', '#']).next().unwrap_or_default();
     if allowed_hosts().contains(&host) {
-        Ok(host.to_owned())
+        Ok(())
     } else {
         Err(ToolError::HostNotAllowed {
             host: host.to_owned(),
@@ -70,7 +71,5 @@ fn reduce_to_text(page: &str) -> Result<String, ToolError> {
 }
 
 fn compile(pattern: &str) -> Result<Regex, ToolError> {
-    Regex::new(pattern).map_err(|source| ToolError::InvalidPattern {
-        reason: source.to_string(),
-    })
+    compile_pattern(pattern)
 }

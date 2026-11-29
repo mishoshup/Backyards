@@ -9,6 +9,7 @@ use crate::review::tools::limits::{
     MAXIMUM_GREP_MATCHES, MAXIMUM_SEARCHED_FILE_BYTES, render_capped_lines, truncate_output,
 };
 use crate::review::tools::list_files::list_repository_paths;
+use crate::review::tools::pattern::compile_pattern;
 
 const DEFAULT_SEARCH_PATH: &str = ".";
 const MAXIMUM_LISTED_SKIPPED_FILES: usize = 20;
@@ -28,9 +29,7 @@ struct SearchResult {
 }
 
 pub fn grep(root: &Path, arguments: &GrepArguments) -> Result<String, ToolError> {
-    let pattern = Regex::new(&arguments.pattern).map_err(|source| ToolError::InvalidPattern {
-        reason: source.to_string(),
-    })?;
+    let pattern = compile_pattern(&arguments.pattern)?;
     let scope = arguments.path.as_deref().unwrap_or(DEFAULT_SEARCH_PATH);
     let scope_root = resolve_inside_repository(root, scope)?;
     let canonical_root = resolve_inside_repository(root, DEFAULT_SEARCH_PATH)?;

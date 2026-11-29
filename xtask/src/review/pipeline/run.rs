@@ -5,7 +5,7 @@ use crate::review::github::{FORCE_PHRASE, GitHub, MAXIMUM_RUNS, ProgressComment,
 use crate::review::pipeline::deadline::with_deadline;
 use crate::review::pipeline::decide::{RunDecision, decide_run};
 use crate::review::pipeline::finish::{
-    ReviewSummary, finish_failure, finish_success, record_status, summarize,
+    IN_PROGRESS_REACTION, ReviewSummary, finish_failure, finish_success, record_status, summarize,
 };
 use crate::review::pipeline::options::{CiOptions, ReviewRun};
 use crate::review::pipeline::reviewers::{ReviewerResult, load_review_context, run_both_reviewers};
@@ -107,7 +107,7 @@ fn mark_started_then_review(
 
 fn mark_started(run: ReviewRun<'_>, comment: &ProgressComment) -> Result<(), GateError> {
     run.github
-        .add_comment_reaction(&comment.identifier, "eyes")?;
+        .add_comment_reaction(&comment.identifier, IN_PROGRESS_REACTION)?;
     record_status(run, StatusState::Pending, "Review in progress")
 }
 
