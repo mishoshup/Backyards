@@ -15,12 +15,7 @@ pub enum ReviewTask {
 pub struct LocalArguments {
     #[arg(long, env = "BASE_REFERENCE", default_value = "origin/main")]
     base: String,
-    #[arg(
-        long,
-        env = "LOCAL_REVIEW_RUNNER",
-        value_enum,
-        default_value = "opencode"
-    )]
+    #[arg(long, env = "LOCAL_REVIEW_RUNNER", value_enum, default_value = "roast")]
     runner: ReviewRunner,
     #[arg(long, env = "LOCAL_REVIEW_MODEL")]
     model: Option<String>,

@@ -10,7 +10,7 @@ The loop runs the local review until clean first, then lets the one automatic CI
 ## Loop
 
 1. The owner asks for the pull request to be babysat.
-2. Develop on a branch named `<type>/<short-description>` created from an up-to-date `main`. Run `cargo xtask check --keep-going` and `cargo xtask review local --runner roast` after each change, fix every finding that holds against the source, and repeat until both are clean and the result is trusted. The local run is the main check, because each CI review spends the owner's review credits.
+2. Develop on a branch named `<type>/<short-description>` created from an up-to-date `main`. Run `cargo xtask check --keep-going` and `cargo xtask review local` after each change, fix every finding that holds against the source, and repeat until both are clean and the result is trusted. The local run is the main check, because each CI review spends the owner's review credits.
 3. When confident, make the last commit and push with `git push origin HEAD:refs/heads/<branch>`, then open the pull request or mark it ready for review. This starts the one automatic Roast review. A push starts no review: toggle draft or comment `/roast-review` (owner only). Commit subjects use `<type>(<scope>): <subject>`, at most 72 characters, no trailers.
 4. Read the `roast-review` status and the single review comment. If it is `success`, report to the owner and ask whether to merge. If findings hold, fix them with the local loop from step 2, push, and comment `/roast-review` so the status covers the fixed commit.
 5. Report the final state to the owner and stop.
