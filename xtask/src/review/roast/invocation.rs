@@ -33,7 +33,7 @@ const FORWARDED_VARIABLES: [&str; 11] = [
     "SSL_CERT_DIR",
 ];
 const ACCEPTED_EXIT_CODES: [i32; 2] = [0, 1];
-const FINDER_DEADLINE: &str = "15m";
+const FINDER_DEADLINE: &str = "30m";
 
 #[derive(Debug, Clone)]
 pub struct RoastOptions {
