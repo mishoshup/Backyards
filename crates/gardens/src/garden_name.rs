@@ -1,3 +1,4 @@
+use kernel::name_characters::LengthProblem;
 use serde::{Deserialize, Serialize};
 
 const MAXIMUM_LENGTH: usize = 63;
@@ -36,17 +37,15 @@ impl GardenName {
 }
 
 fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
-    if candidate.is_empty() {
-        return Err(GardenNameError::Empty);
-    }
-    let length = candidate.chars().count();
-    if length > MAXIMUM_LENGTH {
-        return Err(GardenNameError::TooLong {
-            length,
-            maximum: MAXIMUM_LENGTH,
-        });
-    }
-    Ok(())
+    kernel::name_characters::check_length(candidate, MAXIMUM_LENGTH).map_err(
+        |problem| match problem {
+            LengthProblem::Empty => GardenNameError::Empty,
+            LengthProblem::TooLong { length } => GardenNameError::TooLong {
+                length,
+                maximum: MAXIMUM_LENGTH,
+            },
+        },
+    )
 }
 
 fn validate_characters(candidate: &str) -> Result<(), GardenNameError> {
