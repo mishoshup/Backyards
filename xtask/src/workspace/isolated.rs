@@ -73,14 +73,27 @@ fn wait_for_output(
     stderr_drain: Option<JoinHandle<Vec<u8>>>,
     description: &str,
 ) -> Result<Output, GateError> {
-    let status = child.wait().map_err(|source| GateError::RunCommand {
-        command: description.to_owned(),
-        source,
-    })?;
+    let status = match child.wait() {
+        Ok(status) => status,
+        Err(source) => return abandon_after_wait_failure(child, stderr_drain, description, source),
+    };
     Ok(Output {
         status,
         stdout,
         stderr: collect_stderr(stderr_drain),
+    })
+}
+
+fn abandon_after_wait_failure(
+    child: Child,
+    stderr_drain: Option<JoinHandle<Vec<u8>>>,
+    description: &str,
+    source: std::io::Error,
+) -> Result<Output, GateError> {
+    discard_child(child, stderr_drain, description)?;
+    Err(GateError::RunCommand {
+        command: description.to_owned(),
+        source,
     })
 }
 

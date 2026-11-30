@@ -40,7 +40,7 @@ where
 pub fn parse_roast_violations(output: &str) -> Result<Vec<Violation>, RoastError> {
     let report = parse_report(output)?;
     reject_incomplete(&report)?;
-    Ok(report.findings.into_iter().map(convert_finding).collect())
+    Ok(report.findings.into_iter().map(Violation::from).collect())
 }
 
 fn parse_report(output: &str) -> Result<RoastReport, RoastError> {
@@ -65,14 +65,16 @@ fn describe_stop_reason(stop_reason: &str) -> String {
     stop_reason.to_owned()
 }
 
-fn convert_finding(finding: RoastFinding) -> Violation {
-    let (rule_identifier, description) = split_rule_prefix(&finding.description);
-    Violation {
-        rule_identifier,
-        path: finding.file,
-        line: finding.lines.iter().copied().min().unwrap_or(0),
-        body: append_suggested_fix(&description, &finding.fixed_code),
-        confidence: classify_confidence(finding.confidence),
+impl From<RoastFinding> for Violation {
+    fn from(finding: RoastFinding) -> Self {
+        let (rule_identifier, description) = split_rule_prefix(&finding.description);
+        Self {
+            rule_identifier,
+            path: finding.file,
+            line: finding.lines.iter().copied().min().unwrap_or(0),
+            body: append_suggested_fix(&description, &finding.fixed_code),
+            confidence: classify_confidence(finding.confidence),
+        }
     }
 }
 

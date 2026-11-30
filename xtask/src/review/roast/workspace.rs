@@ -9,6 +9,7 @@ use crate::review::roast::prompts::ComposedPrompts;
 
 const DIRECTORY_MODE: u32 = 0o700;
 const MAXIMUM_OUTPUT_TOKENS: u32 = 65_536;
+const ROAST_CONFIG_VERSION: u32 = 1;
 const CONFIDENCE_FLOOR: f64 = 0.65;
 
 #[derive(Debug, Clone)]
@@ -98,7 +99,7 @@ fn build_unique_directory() -> PathBuf {
 fn render_config(settings: &RoastSettings, prompt_paths: (&Path, &Path)) -> String {
     let (finder_path, verifier_path) = prompt_paths;
     format!(
-        "version: 1
+        "version: {ROAST_CONFIG_VERSION}
 inference_profiles:
   review:
     endpoint: {endpoint}

@@ -34,7 +34,7 @@ fn prefixed_finding_becomes_a_violation_with_the_rule_and_lowest_line() {
 }
 
 #[test]
-fn unprefixed_finding_keeps_a_placeholder_rule_that_validation_reports() {
+fn unprefixed_finding_parses_with_a_placeholder_rule_identifier() {
     let report = r#"{"findings":[{"confidence":0.5,"description":"Missing bounds check.","file":"src/b.rs","lines":[3]}]}"#;
     let violations = parse_roast_violations(report).unwrap();
     assert_eq!(violations[0].rule_identifier, "UNSPECIFIED");
