@@ -1,3 +1,4 @@
+use kernel::name_characters::LengthProblem;
 use serde::{Deserialize, Serialize};
 
 const MAXIMUM_LENGTH: usize = 63;
@@ -35,30 +36,22 @@ impl GardenName {
     }
 }
 
-const fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
-    if candidate.is_empty() {
-        return Err(GardenNameError::Empty);
-    }
-    if candidate.len() > MAXIMUM_LENGTH {
-        return Err(GardenNameError::TooLong {
-            length: candidate.len(),
-            maximum: MAXIMUM_LENGTH,
-        });
-    }
-    Ok(())
+fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
+    kernel::name_characters::check_length(candidate, MAXIMUM_LENGTH).map_err(
+        |problem| match problem {
+            LengthProblem::Empty => GardenNameError::Empty,
+            LengthProblem::TooLong { length } => GardenNameError::TooLong {
+                length,
+                maximum: MAXIMUM_LENGTH,
+            },
+        },
+    )
 }
 
 fn validate_characters(candidate: &str) -> Result<(), GardenNameError> {
-    candidate
-        .chars()
-        .find(|character| !is_allowed_character(*character))
-        .map_or(Ok(()), |character| {
-            Err(GardenNameError::InvalidCharacter { character })
-        })
-}
-
-const fn is_allowed_character(character: char) -> bool {
-    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+    kernel::name_characters::find_disallowed_character(candidate).map_or(Ok(()), |character| {
+        Err(GardenNameError::InvalidCharacter { character })
+    })
 }
 
 fn validate_edges(candidate: &str) -> Result<(), GardenNameError> {
