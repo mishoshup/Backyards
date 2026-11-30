@@ -12,8 +12,8 @@ const RULE_PREFIX_CLOSING: char = ']';
 struct RoastReport {
     #[serde(deserialize_with = "treat_null_as_default")]
     findings: Vec<RoastFinding>,
-    #[serde(default)]
-    incomplete: bool,
+    #[serde(default, rename = "incomplete")]
+    is_incomplete: bool,
     #[serde(default)]
     stop_reason: String,
 }
@@ -50,7 +50,7 @@ fn parse_report(output: &str) -> Result<RoastReport, RoastError> {
 }
 
 fn reject_incomplete(report: &RoastReport) -> Result<(), RoastError> {
-    if !report.incomplete {
+    if !report.is_incomplete {
         return Ok(());
     }
     Err(RoastError::Incomplete {
