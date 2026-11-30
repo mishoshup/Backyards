@@ -79,6 +79,17 @@ fn rejects_an_empty_or_too_long_name() {
 }
 
 #[test]
+fn reports_the_length_in_characters_not_bytes() {
+    assert_eq!(
+        BackyardName::new("é".repeat(32)),
+        Err(BackyardNameError::TooLong {
+            length: 32,
+            maximum: 31
+        })
+    );
+}
+
+#[test]
 fn rejects_a_name_not_starting_with_a_letter() {
     for rejected in ["1yard", "-yard"] {
         assert_eq!(

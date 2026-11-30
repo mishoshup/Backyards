@@ -35,13 +35,14 @@ impl BackyardName {
     }
 }
 
-const fn validate_length(candidate: &str) -> Result<(), BackyardNameError> {
+fn validate_length(candidate: &str) -> Result<(), BackyardNameError> {
     if candidate.is_empty() {
         return Err(BackyardNameError::Empty);
     }
-    if candidate.len() > MAXIMUM_LENGTH {
+    let length = candidate.chars().count();
+    if length > MAXIMUM_LENGTH {
         return Err(BackyardNameError::TooLong {
-            length: candidate.len(),
+            length,
             maximum: MAXIMUM_LENGTH,
         });
     }
@@ -49,16 +50,9 @@ const fn validate_length(candidate: &str) -> Result<(), BackyardNameError> {
 }
 
 fn validate_characters(candidate: &str) -> Result<(), BackyardNameError> {
-    candidate
-        .chars()
-        .find(|character| !is_allowed_character(*character))
-        .map_or(Ok(()), |character| {
-            Err(BackyardNameError::InvalidCharacter { character })
-        })
-}
-
-const fn is_allowed_character(character: char) -> bool {
-    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+    kernel::name_characters::find_disallowed_character(candidate).map_or(Ok(()), |character| {
+        Err(BackyardNameError::InvalidCharacter { character })
+    })
 }
 
 fn validate_first_character(candidate: &str) -> Result<(), BackyardNameError> {

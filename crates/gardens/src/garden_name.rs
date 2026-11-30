@@ -35,13 +35,14 @@ impl GardenName {
     }
 }
 
-const fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
+fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
     if candidate.is_empty() {
         return Err(GardenNameError::Empty);
     }
-    if candidate.len() > MAXIMUM_LENGTH {
+    let length = candidate.chars().count();
+    if length > MAXIMUM_LENGTH {
         return Err(GardenNameError::TooLong {
-            length: candidate.len(),
+            length,
             maximum: MAXIMUM_LENGTH,
         });
     }
@@ -49,16 +50,9 @@ const fn validate_length(candidate: &str) -> Result<(), GardenNameError> {
 }
 
 fn validate_characters(candidate: &str) -> Result<(), GardenNameError> {
-    candidate
-        .chars()
-        .find(|character| !is_allowed_character(*character))
-        .map_or(Ok(()), |character| {
-            Err(GardenNameError::InvalidCharacter { character })
-        })
-}
-
-const fn is_allowed_character(character: char) -> bool {
-    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+    kernel::name_characters::find_disallowed_character(candidate).map_or(Ok(()), |character| {
+        Err(GardenNameError::InvalidCharacter { character })
+    })
 }
 
 fn validate_edges(candidate: &str) -> Result<(), GardenNameError> {
