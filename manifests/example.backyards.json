@@ -1,5 +1,11 @@
 {
   "schema_version": 1,
+  "backyards": [
+    {
+      "name": "yard",
+      "shell": "/bin/zsh"
+    }
+  ],
   "gardens": [
     {
       "name": "dev",
