@@ -1,9 +1,11 @@
 use crate::review::RuleFile;
-use crate::review::post::{DropReason, DroppedFinding, ValidationOutcome};
+use crate::review::post::DropReason;
+use crate::review::post::DroppedFinding;
+use crate::review::post::ValidationOutcome;
 use crate::review::prompt::collect_allowed_rule_identifiers;
 use crate::review::roast::findings::UNSPECIFIED_RULE_IDENTIFIER;
 
-pub fn drop_invented_rule_identifiers(
+pub(crate) fn drop_invented_rule_identifiers(
     outcome: ValidationOutcome,
     rules: &[RuleFile],
 ) -> ValidationOutcome {

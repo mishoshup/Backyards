@@ -1,5 +1,8 @@
 use std::time::Duration;
-use xtask::workspace::{capture_command, pause_for, terminate_active_children};
+
+use xtask::workspace::capture_command;
+use xtask::workspace::pause_for;
+use xtask::workspace::terminate_active_children;
 
 const STALL_GRACE: Duration = Duration::from_millis(500);
 const STALLED_COMMAND_SECONDS: &str = "60";

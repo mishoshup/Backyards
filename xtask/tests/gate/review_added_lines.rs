@@ -1,4 +1,6 @@
-use xtask::review::{MAXIMUM_DIFF_BYTES, parse_added_lines, reject_oversized_diff};
+use xtask::review::MAXIMUM_DIFF_BYTES;
+use xtask::review::parse_added_lines;
+use xtask::review::reject_oversized_diff;
 
 const SAMPLE_DIFF: &str = "\
 diff --git a/src/lib.rs b/src/lib.rs

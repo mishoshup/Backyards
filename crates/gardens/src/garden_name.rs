@@ -1,5 +1,6 @@
 use kernel::name_characters::LengthProblem;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde::Serialize;
 
 const MAXIMUM_LENGTH: usize = 63;
 

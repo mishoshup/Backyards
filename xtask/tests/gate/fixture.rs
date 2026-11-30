@@ -1,20 +1,22 @@
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
 
-use xtask::report::{Finding, Severity};
+use xtask::report::Finding;
+use xtask::report::Severity;
 use xtask::workspace::Repository;
 
 static FIXTURE_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-pub const CLEAN_MANIFEST: &str = "[package]\nname = \"x\"\n\n[lints]\nworkspace = true\n";
+pub(crate) const CLEAN_MANIFEST: &str = "[package]\nname = \"x\"\n\n[lints]\nworkspace = true\n";
 
-pub struct Fixture {
+pub(crate) struct Fixture {
     root: PathBuf,
 }
 
 impl Fixture {
-    pub fn create() -> Self {
+    pub(crate) fn create() -> Self {
         let number = FIXTURE_COUNTER.fetch_add(1, Ordering::SeqCst);
         let root =
             std::env::temp_dir().join(format!("xtask-fixture-{}-{number}", std::process::id()));
@@ -33,17 +35,17 @@ impl Fixture {
         assert!(status.success());
     }
 
-    pub fn write(&self, relative: &str, content: &str) {
+    pub(crate) fn write(&self, relative: &str, content: &str) {
         let path = self.root.join(relative);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, content).unwrap();
     }
 
-    pub fn path(&self) -> &std::path::Path {
+    pub(crate) fn path(&self) -> &std::path::Path {
         &self.root
     }
 
-    pub fn repository(&self) -> Repository {
+    pub(crate) fn repository(&self) -> Repository {
         Repository::rooted_at(self.root.clone())
     }
 }
@@ -54,7 +56,7 @@ impl Drop for Fixture {
     }
 }
 
-pub fn error_messages(findings: &[Finding]) -> Vec<String> {
+pub(crate) fn error_messages(findings: &[Finding]) -> Vec<String> {
     findings
         .iter()
         .filter(|finding| finding.severity == Severity::Error)
@@ -62,7 +64,7 @@ pub fn error_messages(findings: &[Finding]) -> Vec<String> {
         .collect()
 }
 
-pub fn warning_messages(findings: &[Finding]) -> Vec<String> {
+pub(crate) fn warning_messages(findings: &[Finding]) -> Vec<String> {
     findings
         .iter()
         .filter(|finding| finding.severity == Severity::Warning)
@@ -70,7 +72,7 @@ pub fn warning_messages(findings: &[Finding]) -> Vec<String> {
         .collect()
 }
 
-pub fn any_message_contains(findings: &[Finding], needle: &str) -> bool {
+pub(crate) fn any_message_contains(findings: &[Finding], needle: &str) -> bool {
     findings
         .iter()
         .any(|finding| finding.message.contains(needle))

@@ -1,6 +1,10 @@
 use std::io::Read;
 use std::path::Path;
-use std::process::{Child, ChildStderr, Command, Output, Stdio};
+use std::process::Child;
+use std::process::ChildStderr;
+use std::process::Command;
+use std::process::Output;
+use std::process::Stdio;
 use std::thread::JoinHandle;
 
 const STDERR_CAPTURE_LIMIT: u64 = 65_536;

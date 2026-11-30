@@ -1,14 +1,18 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::Mutex;
+use std::sync::PoisonError;
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
 use std::thread::ScopedJoinHandle;
 
 use crate::report::GateError;
+use crate::review::ALL_REVIEWER_MODES;
+use crate::review::ReviewError;
+use crate::review::ReviewerMode;
 use crate::review::post::ValidationOutcome;
-use crate::review::{ALL_REVIEWER_MODES, ReviewError, ReviewerMode};
 
-pub type ReviewerResult = (ReviewerMode, Result<ValidationOutcome, GateError>);
+pub(crate) type ReviewerResult = (ReviewerMode, Result<ValidationOutcome, GateError>);
 
-pub fn run_each_reviewer_mode<Work>(work: Work) -> Vec<ReviewerResult>
+pub(crate) fn run_each_reviewer_mode<Work>(work: Work) -> Vec<ReviewerResult>
 where
     Work: Fn(ReviewerMode) -> Result<ValidationOutcome, GateError> + Sync,
 {
@@ -47,7 +51,7 @@ fn describe_panic(payload: &(dyn std::any::Any + Send)) -> String {
         .unwrap_or_else(|| "no message".to_owned())
 }
 
-pub fn run_bounded_shards<Work>(
+pub(crate) fn run_bounded_shards<Work>(
     shards: &[String],
     parallelism: usize,
     work: Work,

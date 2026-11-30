@@ -1,6 +1,8 @@
-use std::process::{Command, Output};
+use std::process::Command;
+use std::process::Output;
 
-use crate::fixture::{CLEAN_MANIFEST, Fixture};
+use crate::fixture::CLEAN_MANIFEST;
+use crate::fixture::Fixture;
 
 fn run_xtask(fixture: &Fixture, arguments: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_xtask"))
@@ -48,7 +50,7 @@ fn keep_going_names_every_failed_stage() {
         .lines()
         .find(|line| line.starts_with("failed stages:"))
         .unwrap();
-    assert!(report.contains("formatting: to fix, run `cargo fmt`"));
+    assert!(report.contains("formatting: to fix, run `cargo +nightly-2026-05-20 fmt`"));
     assert!(summary.contains("formatting"));
     assert!(summary.contains("lint"));
     assert!(summary.contains("tests"));

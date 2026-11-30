@@ -1,10 +1,12 @@
-use serde::{Deserialize, Deserializer};
+use serde::Deserialize;
+use serde::Deserializer;
 
-use crate::review::model::{Confidence, Violation};
+use crate::review::model::Confidence;
+use crate::review::model::Violation;
 use crate::review::roast::error::RoastError;
 
 const HIGH_CONFIDENCE_FLOOR: f64 = 0.8;
-pub const UNSPECIFIED_RULE_IDENTIFIER: &str = "UNSPECIFIED";
+pub(crate) const UNSPECIFIED_RULE_IDENTIFIER: &str = "UNSPECIFIED";
 const RULE_PREFIX_OPENING: char = '[';
 const RULE_PREFIX_CLOSING: char = ']';
 

@@ -13,17 +13,28 @@ mod roast;
 mod runner;
 mod worker;
 
-pub use cli::{ReviewTask, run_review_task};
-pub use diff::{
-    MAXIMUM_DIFF_BYTES, parse_added_lines, reject_oversized_diff, split_diff_into_shards,
-};
+pub use cli::ReviewTask;
+pub use cli::run_review_task;
+pub use diff::MAXIMUM_DIFF_BYTES;
+pub use diff::parse_added_lines;
+pub use diff::reject_oversized_diff;
+pub use diff::split_diff_into_shards;
 pub use error::ReviewError;
-pub use mode::{ALL_REVIEWER_MODES, ReviewerMode};
-pub use model::{Confidence, Violation};
+pub use mode::ALL_REVIEWER_MODES;
+pub use mode::ReviewerMode;
+pub use model::Confidence;
+pub use model::Violation;
 pub use pipeline::ReviewContext;
-pub use post::{ValidationOutcome, validate_violations};
-pub use prompt::{
-    RuleFile, build_rule_checklist, build_system_prompt, build_user_prompt,
-    collect_allowed_rule_identifiers, load_reviewer_instructions, load_rule_files,
-};
-pub use roast::{CorePrompts, RoastError, compose_prompts, parse_roast_violations};
+pub use post::ValidationOutcome;
+pub use post::validate_violations;
+pub use prompt::RuleFile;
+pub use prompt::build_rule_checklist;
+pub use prompt::build_system_prompt;
+pub use prompt::build_user_prompt;
+pub use prompt::collect_allowed_rule_identifiers;
+pub use prompt::load_reviewer_instructions;
+pub use prompt::load_rule_files;
+pub use roast::CorePrompts;
+pub use roast::RoastError;
+pub use roast::compose_prompts;
+pub use roast::parse_roast_violations;

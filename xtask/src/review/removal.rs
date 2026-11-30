@@ -1,8 +1,9 @@
 use std::path::Path;
 
-use crate::report::{GateError, write_report_line};
+use crate::report::GateError;
+use crate::report::write_report_line;
 
-pub fn keep_output_unless_removal_failed<Output>(
+pub(crate) fn keep_output_unless_removal_failed<Output>(
     description: &str,
     output: Result<Output, GateError>,
     removal: Result<(), GateError>,
@@ -23,7 +24,7 @@ pub fn keep_output_unless_removal_failed<Output>(
     }
 }
 
-pub fn report_removal_result(path: &Path, result: std::io::Result<()>) {
+pub(crate) fn report_removal_result(path: &Path, result: std::io::Result<()>) {
     if let Err(failure) = result {
         drop(write_report_line(&format!(
             "could not remove {}: {failure}",

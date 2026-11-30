@@ -1,7 +1,9 @@
-use clap::{Args, Subcommand};
+use clap::Args;
+use clap::Subcommand;
 
 use crate::report::GateError;
-use crate::review::local::{LocalOptions, run_local_review};
+use crate::review::local::LocalOptions;
+use crate::review::local::run_local_review;
 use crate::review::runner::ReviewRunner;
 use crate::workspace::Repository;
 

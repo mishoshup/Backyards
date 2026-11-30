@@ -1,4 +1,8 @@
-use gardens::{GardenName, GardensSection, NetworkPolicy, PlanAction, plan_gardens};
+use gardens::GardenName;
+use gardens::GardensSection;
+use gardens::NetworkPolicy;
+use gardens::PlanAction;
+use gardens::plan_gardens;
 use serde_json::Value;
 
 const EXAMPLE: &str = include_str!("../../../manifests/example.backyards.json");

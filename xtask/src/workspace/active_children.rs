@@ -1,16 +1,18 @@
 use std::collections::BTreeSet;
 use std::process::Command;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::Mutex;
+use std::sync::MutexGuard;
+use std::sync::PoisonError;
 
 static ACTIVE_PROCESS_IDENTIFIERS: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
 
-pub struct ActiveChild {
+pub(crate) struct ActiveChild {
     process_identifier: u32,
 }
 
 impl ActiveChild {
     #[must_use]
-    pub fn register(process_identifier: u32) -> Self {
+    pub(crate) fn register(process_identifier: u32) -> Self {
         lock_identifiers().insert(process_identifier);
         Self { process_identifier }
     }

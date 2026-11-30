@@ -1,11 +1,15 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
 
 use regex::Regex;
 
 use crate::report::Finding;
 use crate::report::GateError;
-use crate::report::{ScanRule, describe_matches};
-use crate::workspace::{Repository, compile_pattern, has_extension};
+use crate::report::ScanRule;
+use crate::report::describe_matches;
+use crate::workspace::Repository;
+use crate::workspace::compile_pattern;
+use crate::workspace::has_extension;
 
 const AREA: &str = "policy";
 const MARKER_EXTENSIONS: [&str; 4] = ["rs", "sh", "toml", "yml"];

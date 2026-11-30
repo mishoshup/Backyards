@@ -1,11 +1,14 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
 
 use regex::Regex;
 
 use crate::report::Finding;
 use crate::report::GateError;
-use crate::report::{ScanRule, report_matching_lines};
-use crate::workspace::{Repository, compile_pattern};
+use crate::report::ScanRule;
+use crate::report::report_matching_lines;
+use crate::workspace::Repository;
+use crate::workspace::compile_pattern;
 
 const AREA: &str = "architecture";
 const BINARY_CRATE: &str = "backyards";
@@ -15,7 +18,7 @@ const ANYHOW_PATTERN: &str = r"(?m)^\s*anyhow\s*=";
 const GPUI_SHELL_PATTERN: &str = r"(?m)^\s*gpui-shell\s*=";
 const TOOLING_DEPENDENCY_PATTERN: &str = r"(?m)^\s*xtask(\.workspace)?\s*=";
 
-pub fn check_manifests(
+pub(crate) fn check_manifests(
     repository: &Repository,
     crate_names: &[String],
 ) -> Result<Vec<Finding>, GateError> {

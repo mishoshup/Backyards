@@ -30,6 +30,7 @@ missing_debug_implementations = "warn"
 unused_must_use = "deny"
 let_underscore_drop = "deny"
 redundant_imports = "deny"
+unreachable_pub = "deny"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
@@ -78,6 +79,7 @@ empty_drop = "deny"
 empty_structs_with_brackets = "deny"
 rest_pat_in_fully_bound_structs = "deny"
 use_self = "deny"
+redundant_pub_crate = "allow"
 
 [profile.dev]
 debug = "line-tables-only"

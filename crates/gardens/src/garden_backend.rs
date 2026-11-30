@@ -1,6 +1,7 @@
 use kernel::ExternalError;
 
-use crate::{GardenName, GardenSpecification};
+use crate::GardenName;
+use crate::GardenSpecification;
 
 #[derive(Debug, thiserror::Error)]
 #[error("garden backend failed: {source}")]

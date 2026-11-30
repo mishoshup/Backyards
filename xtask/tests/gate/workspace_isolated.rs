@@ -1,5 +1,6 @@
 use xtask::report::GateError;
-use xtask::workspace::{IsolatedCommand, capture_isolated_command};
+use xtask::workspace::IsolatedCommand;
+use xtask::workspace::capture_isolated_command;
 
 const OVER_THE_LIMIT_BYTES: &str = "9000000";
 

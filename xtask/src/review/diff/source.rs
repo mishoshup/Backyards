@@ -1,7 +1,11 @@
-use crate::report::{GateError, write_report_line};
-use crate::review::diff::size_limit::{MAXIMUM_DIFF_BYTES, reject_oversized_diff};
+use crate::report::GateError;
+use crate::report::write_report_line;
+use crate::review::diff::size_limit::MAXIMUM_DIFF_BYTES;
+use crate::review::diff::size_limit::reject_oversized_diff;
 use crate::review::error::ReviewError;
-use crate::workspace::{Repository, capture_command, capture_command_limited};
+use crate::workspace::Repository;
+use crate::workspace::capture_command;
+use crate::workspace::capture_command_limited;
 
 const STABLE_DIFF_FLAGS: [&str; 4] = [
     "--no-ext-diff",
@@ -30,7 +34,10 @@ fn is_secret_file(path: &str) -> bool {
             .any(|suffix| name.ends_with(suffix))
 }
 
-pub fn read_local_diff(repository: &Repository, base_reference: &str) -> Result<String, GateError> {
+pub(crate) fn read_local_diff(
+    repository: &Repository,
+    base_reference: &str,
+) -> Result<String, GateError> {
     let merge_base = find_merge_base(repository, base_reference)?;
     let mut diff = capture_command_limited(
         repository.root(),
@@ -44,7 +51,7 @@ pub fn read_local_diff(repository: &Repository, base_reference: &str) -> Result<
     Ok(diff)
 }
 
-pub fn resolve_merge_base_commit(
+pub(crate) fn resolve_merge_base_commit(
     repository: &Repository,
     base_reference: &str,
 ) -> Result<String, GateError> {

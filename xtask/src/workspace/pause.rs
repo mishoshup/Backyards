@@ -1,4 +1,5 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use std::time::Instant;
 
 pub fn pause_for(duration: Duration) {
     let deadline = Instant::now() + duration;

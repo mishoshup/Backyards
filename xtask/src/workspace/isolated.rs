@@ -1,13 +1,19 @@
 use std::path::Path;
-use std::process::{Child, Command, Output, Stdio};
+use std::process::Child;
+use std::process::Command;
+use std::process::Output;
+use std::process::Stdio;
 use std::thread::JoinHandle;
 
 use crate::report::GateError;
 use crate::workspace::active_children::ActiveChild;
-use crate::workspace::process::{
-    collect_stderr, describe_command, discard_child, ensure_accepted_exit, join_stderr_drain,
-    read_or_discard, start_stderr_drain,
-};
+use crate::workspace::process::collect_stderr;
+use crate::workspace::process::describe_command;
+use crate::workspace::process::discard_child;
+use crate::workspace::process::ensure_accepted_exit;
+use crate::workspace::process::join_stderr_drain;
+use crate::workspace::process::read_or_discard;
+use crate::workspace::process::start_stderr_drain;
 
 const MAXIMUM_STDOUT_BYTES: usize = 8 * 1024 * 1024;
 const BYTES_READ_TO_DETECT_OVERFLOW: usize = MAXIMUM_STDOUT_BYTES + 1;

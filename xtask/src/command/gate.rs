@@ -1,7 +1,9 @@
 use crate::checks::check_architecture;
 use crate::checks::check_policy;
+use crate::report::Finding;
 use crate::report::GateError;
-use crate::report::{Finding, report_findings, write_report_line};
+use crate::report::report_findings;
+use crate::report::write_report_line;
 use crate::workspace::Repository;
 use crate::workspace::run_command;
 
@@ -29,7 +31,7 @@ const STAGES: [Stage; 7] = [
     },
     Stage {
         name: "formatting",
-        remedy: "run `cargo fmt`",
+        remedy: "run `cargo +nightly-2026-05-20 fmt`",
         run: run_formatting_check,
     },
     Stage {
@@ -131,7 +133,7 @@ fn run_formatting_check(repository: &Repository) -> Result<(), GateError> {
     run_command(
         repository.root(),
         "cargo",
-        &["fmt", "--all", "--", "--check"],
+        &["+nightly-2026-05-20", "fmt", "--all", "--", "--check"],
     )
 }
 

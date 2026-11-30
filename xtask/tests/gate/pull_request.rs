@@ -1,4 +1,5 @@
-use xtask::checks::{check_pull_request_description, check_pull_request_naming};
+use xtask::checks::check_pull_request_description;
+use xtask::checks::check_pull_request_naming;
 use xtask::report::count_errors;
 
 fn naming_errors(title: &str, branch: &str) -> usize {

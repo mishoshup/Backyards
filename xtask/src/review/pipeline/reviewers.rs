@@ -1,6 +1,8 @@
 use crate::report::GateError;
-use crate::review::diff::{AddedLines, parse_added_lines};
-use crate::review::prompt::{RuleFile, load_rule_files};
+use crate::review::diff::AddedLines;
+use crate::review::diff::parse_added_lines;
+use crate::review::prompt::RuleFile;
+use crate::review::prompt::load_rule_files;
 use crate::workspace::Repository;
 
 #[derive(Debug)]
@@ -10,7 +12,7 @@ pub struct ReviewContext {
     pub rules: Vec<RuleFile>,
 }
 
-pub fn load_review_context(
+pub(crate) fn load_review_context(
     repository: &Repository,
     diff: String,
 ) -> Result<ReviewContext, GateError> {
