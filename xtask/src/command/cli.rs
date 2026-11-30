@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand};
 
 use crate::checks::check_commit_message_file;
 use crate::checks::{check_pull_request_description, check_pull_request_naming};
-use crate::command::{report_check, run_architecture, run_gate, run_policy, run_workflow_policy};
+use crate::command::{report_check, run_architecture, run_gate, run_policy};
 use crate::report::Finding;
 use crate::report::GateError;
 use crate::review::{ReviewTask, run_review_task};
@@ -38,8 +38,6 @@ pub enum Task {
     Policy,
     /// Check crate layering, file names and file lengths
     Architecture,
-    /// Check the invariants of the review workflow
-    WorkflowPolicy,
     /// Run review pipeline tasks
     Review {
         #[command(subcommand)]
@@ -67,7 +65,6 @@ pub fn run_task(task: &Task, repository: &Repository) -> Result<(), GateError> {
         Task::Review { task } => run_review_task(task, repository),
         Task::Policy => run_policy(repository),
         Task::Architecture => run_architecture(repository),
-        Task::WorkflowPolicy => run_workflow_policy(repository),
         Task::CommitMessage { message_file } => run_commit_message(repository, message_file),
         Task::PullRequestNaming { title, branch } => report_pull_request(
             "pull request naming",
