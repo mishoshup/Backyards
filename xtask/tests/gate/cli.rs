@@ -1,4 +1,4 @@
-use clap::CommandFactory;
+use clap::CommandFactory as _;
 use xtask::command::Cli;
 
 #[test]

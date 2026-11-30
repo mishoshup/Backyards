@@ -1,4 +1,4 @@
-use manifest::ManifestReader;
+use manifest::ManifestReader as _;
 use manifest_json::JsonManifestReader;
 use serde::Deserialize;
 
