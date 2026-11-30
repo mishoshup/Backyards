@@ -158,10 +158,8 @@ fn combine_removal(
 }
 
 fn parse_or_report_diagnostics(capture: &CommandCapture) -> Result<Vec<Violation>, GateError> {
-    parse_roast_violations(&capture.stdout).map_err(|failure| {
-        report_roast_diagnostics(&capture.stderr);
-        failure.into()
-    })
+    report_roast_diagnostics(&capture.stderr);
+    parse_roast_violations(&capture.stdout).map_err(GateError::from)
 }
 
 fn report_roast_diagnostics(diagnostics: &str) {
