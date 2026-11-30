@@ -47,6 +47,8 @@ pub enum ReviewError {
         name: &'static str,
         reason: &'static str,
     },
+    #[error(transparent)]
+    Roast(#[from] crate::review::roast::RoastError),
 }
 
 impl ReviewError {
@@ -84,7 +86,8 @@ impl ReviewError {
             | Self::ReviewersFailed { .. }
             | Self::FailureNotRecorded { .. }
             | Self::CommentPagesExceeded { .. }
-            | Self::MissingEnvironment { .. } => false,
+            | Self::MissingEnvironment { .. }
+            | Self::Roast(_) => false,
         }
     }
 }

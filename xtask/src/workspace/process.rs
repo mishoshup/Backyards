@@ -31,7 +31,7 @@ pub fn run_command(directory: &Path, program: &str, arguments: &[&str]) -> Resul
     }
 }
 
-fn describe_command(program: &str, arguments: &[&str]) -> String {
+pub(super) fn describe_command(program: &str, arguments: &[&str]) -> String {
     std::iter::once(program)
         .chain(arguments.iter().copied())
         .collect::<Vec<_>>()
@@ -108,7 +108,7 @@ fn run_registered(
         })
 }
 
-fn ensure_accepted_exit(
+pub(super) fn ensure_accepted_exit(
     output: &Output,
     accepted_exit_codes: &[i32],
     description: String,
@@ -152,7 +152,7 @@ pub fn capture_command_limited(
     Ok(String::from_utf8_lossy(&captured).into_owned())
 }
 
-fn read_or_discard(
+pub(super) fn read_or_discard(
     child: &mut Child,
     limit: usize,
     description: &str,
@@ -187,7 +187,7 @@ fn finish_child(
     )
 }
 
-fn start_stderr_drain(child: &mut Child) -> Option<JoinHandle<Vec<u8>>> {
+pub(super) fn start_stderr_drain(child: &mut Child) -> Option<JoinHandle<Vec<u8>>> {
     let stderr = child.stderr.take()?;
     Some(std::thread::spawn(move || read_then_discard(stderr)))
 }
@@ -238,7 +238,7 @@ fn read_at_most(child: &mut Child, limit: usize, description: &str) -> Result<Ve
     Ok(captured)
 }
 
-fn discard_child(
+pub(super) fn discard_child(
     mut child: Child,
     stderr_drain: Option<JoinHandle<Vec<u8>>>,
     description: &str,
@@ -248,11 +248,11 @@ fn discard_child(
     killed
 }
 
-fn join_stderr_drain(stderr_drain: Option<JoinHandle<Vec<u8>>>) {
+pub(super) fn join_stderr_drain(stderr_drain: Option<JoinHandle<Vec<u8>>>) {
     drop(collect_stderr(stderr_drain));
 }
 
-fn collect_stderr(stderr_drain: Option<JoinHandle<Vec<u8>>>) -> Vec<u8> {
+pub(super) fn collect_stderr(stderr_drain: Option<JoinHandle<Vec<u8>>>) -> Vec<u8> {
     let Some(drain) = stderr_drain else {
         return Vec::new();
     };
