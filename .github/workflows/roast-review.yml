@@ -3,6 +3,8 @@ name: roast-review
 permissions: {}
 
 on:
+  pull_request:
+    types: [opened, ready_for_review]
   issue_comment:
     types: [created]
 
@@ -16,7 +18,8 @@ jobs:
     permissions:
       pull-requests: read
     if: >-
-      github.event.issue.pull_request && startsWith(github.event.comment.body, '/roast-review')
+      (github.event_name == 'pull_request' && github.event.pull_request.draft != true) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/roast-review'))
     runs-on: ubuntu-latest
     outputs:
       is_authorized: ${{ steps.gate.outputs.is_authorized }}
@@ -27,8 +30,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          PULL_REQUEST_NUMBER: ${{ github.event.issue.number }}
-          ACTOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          ACTOR_ASSOCIATION: ${{ github.event_name == 'pull_request' && github.event.pull_request.author_association || github.event.comment.author_association }}
         run: |
           head_repository=$(gh api "repos/${REPOSITORY}/pulls/${PULL_REQUEST_NUMBER}" --jq .head.repo.full_name)
           base_reference=$(gh api "repos/${REPOSITORY}/pulls/${PULL_REQUEST_NUMBER}" --jq .base.ref)
@@ -48,8 +51,11 @@ jobs:
     if: needs.authorize.outputs.is_authorized == 'true'
     permissions:
       contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
     concurrency:
-      group: roast-review-${{ github.repository }}-${{ github.event.issue.number }}
+      group: roast-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -64,7 +70,7 @@ jobs:
       - name: Check out the pull request head as data with its history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
-          ref: refs/pull/${{ github.event.issue.number }}/head
+          ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/head
           path: pull-request
           fetch-depth: 0
           persist-credentials: false
@@ -85,10 +91,39 @@ jobs:
           echo "${RUNNER_TEMP}/roast" >> "${GITHUB_PATH}"
 
       - name: Run the roast review
+        id: review
         env:
           REVIEW_API_KEY: ${{ secrets.REVIEW_API_KEY }}
           REVIEW_BASE_REFERENCE: ${{ needs.authorize.outputs.base_reference }}
-        run: >-
-          cargo run --quiet --manifest-path tooling/Cargo.toml -p xtask --
-          --repository-root "${GITHUB_WORKSPACE}/pull-request"
-          review local --base "origin/${REVIEW_BASE_REFERENCE}" --runner roast
+        run: |
+          set +e
+          cargo run --quiet --manifest-path tooling/Cargo.toml -p xtask -- \
+            --repository-root "${GITHUB_WORKSPACE}/pull-request" \
+            review local --base "origin/${REVIEW_BASE_REFERENCE}" --runner roast \
+            > "${RUNNER_TEMP}/review.log" 2>&1
+          echo "exit_code=$?" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish the result as one comment and a status check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          EXIT_CODE: ${{ steps.review.outputs.exit_code }}
+        run: |
+          head_sha=$(git -C pull-request rev-parse HEAD)
+          case "${EXIT_CODE}" in
+            0) state=success; summary="No findings" ;;
+            1) state=failure; summary="Findings reported" ;;
+            *) state=error; summary="Review did not complete" ;;
+          esac
+          {
+            echo "### Roast review of \`${head_sha:0:7}\`: ${summary}"
+            echo
+            echo '```'
+            tail -c 50000 "${RUNNER_TEMP}/review.log"
+            echo '```'
+          } > "${RUNNER_TEMP}/comment.md"
+          gh pr comment "${PULL_REQUEST_NUMBER}" --repo "${REPOSITORY}" \
+            --edit-last --create-if-none --body-file "${RUNNER_TEMP}/comment.md"
+          gh api "repos/${REPOSITORY}/statuses/${head_sha}" \
+            -f state="${state}" -f context=roast-review -f description="${summary}"

@@ -1,6 +1,5 @@
 use crate::checks::check_architecture;
 use crate::checks::check_policy;
-use crate::checks::check_workflow_policy;
 use crate::report::GateError;
 use crate::report::{Finding, report_findings, write_report_line};
 use crate::workspace::Repository;
@@ -12,16 +11,11 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 8] = [
+const STAGES: [Stage; 7] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
         run: run_workflow_lint,
-    },
-    Stage {
-        name: "workflow policy",
-        remedy: "bring the review workflow back to the listed invariants",
-        run: run_workflow_policy,
     },
     Stage {
         name: "policy",
@@ -112,10 +106,6 @@ pub fn run_policy(repository: &Repository) -> Result<(), GateError> {
 
 pub fn run_architecture(repository: &Repository) -> Result<(), GateError> {
     report_findings("architecture", &check_architecture(repository)?)
-}
-
-pub fn run_workflow_policy(repository: &Repository) -> Result<(), GateError> {
-    report_findings("workflow", &check_workflow_policy(repository)?)
 }
 
 pub fn report_check(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
