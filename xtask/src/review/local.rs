@@ -36,7 +36,7 @@ pub fn run_local_review(repository: &Repository, options: &LocalOptions) -> Resu
 fn run_selected_runner(
     repository: &Repository,
     options: &LocalOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
 ) -> Vec<ReviewerResult> {
     match options.runner {
         ReviewRunner::Roast => vec![(
@@ -59,7 +59,7 @@ fn build_roast_options(options: &LocalOptions) -> RoastOptions {
 fn run_both_reviewers(
     repository: &Repository,
     options: &LocalOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
 ) -> Vec<ReviewerResult> {
     run_each_reviewer_mode(|mode| run_one_reviewer(repository, options, context, mode))
 }
@@ -67,7 +67,7 @@ fn run_both_reviewers(
 fn run_one_reviewer(
     repository: &Repository,
     options: &LocalOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
     mode: ReviewerMode,
 ) -> Result<ValidationOutcome, GateError> {
     let started = Instant::now();
@@ -87,7 +87,7 @@ fn report_reviewer_duration(mode: ReviewerMode, started: Instant) -> Result<(), 
 fn run_reviewer_shards(
     repository: &Repository,
     options: &LocalOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
     mode: ReviewerMode,
 ) -> Result<ValidationOutcome, GateError> {
     let shards = choose_shards(context, mode);
@@ -97,7 +97,7 @@ fn run_reviewer_shards(
     merge_shard_outcomes(results)
 }
 
-fn choose_shards(context: &ReviewContext<'_>, mode: ReviewerMode) -> Vec<String> {
+fn choose_shards(context: &ReviewContext, mode: ReviewerMode) -> Vec<String> {
     match mode {
         ReviewerMode::Inline => split_diff_into_shards(&context.diff, MAXIMUM_SHARD_BYTES),
         ReviewerMode::Holistic => vec![context.diff.clone()],
@@ -152,7 +152,7 @@ fn report_unreported_findings(
 fn review_diff_text(
     repository: &Repository,
     options: &LocalOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
     (mode, diff): (ReviewerMode, &str),
 ) -> Result<ValidationOutcome, GateError> {
     let prompts = build_review_prompts(repository, mode, &context.rules, diff)?;

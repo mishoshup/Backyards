@@ -44,7 +44,7 @@ pub struct RoastOptions {
 pub fn run_roast_review(
     repository: &Repository,
     options: &RoastOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
 ) -> Result<ValidationOutcome, GateError> {
     ensure_pinned_version(repository)?;
     let environment = build_environment()?;
@@ -94,7 +94,7 @@ fn read_variable(name: &'static str) -> Result<Option<(String, String)>, GateErr
 
 fn prepare_workspace(
     options: &RoastOptions,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
 ) -> Result<RoastWorkspace, GateError> {
     let core = load_core_prompts()?;
     let prompts = compose_prompts(&core, &context.rules)?;
@@ -171,7 +171,7 @@ fn report_roast_diagnostics(diagnostics: &str) -> Result<(), GateError> {
 
 fn validate_roast_output(
     capture: &CommandCapture,
-    context: &ReviewContext<'_>,
+    context: &ReviewContext,
 ) -> Result<ValidationOutcome, GateError> {
     let violations = parse_or_report_diagnostics(capture)?;
     let outcome = validate_answer(
