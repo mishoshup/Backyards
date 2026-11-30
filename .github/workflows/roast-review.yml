@@ -111,11 +111,15 @@ jobs:
           EXIT_CODE: ${{ steps.review.outputs.exit_code }}
         run: |
           head_sha=$(git -C pull-request rev-parse HEAD)
-          case "${EXIT_CODE}" in
-            0) state=success; summary="No findings" ;;
-            1) state=failure; summary="Findings reported" ;;
-            *) state=error; summary="Review did not complete" ;;
-          esac
+          if grep -q '^failed stages:' "${RUNNER_TEMP}/review.log"; then
+            state=error; summary="Review did not complete"
+          else
+            case "${EXIT_CODE}" in
+              0) state=success; summary="No findings" ;;
+              1) state=failure; summary="Findings reported" ;;
+              *) state=error; summary="Review did not complete" ;;
+            esac
+          fi
           {
             echo "### Roast review of \`${head_sha:0:7}\`: ${summary}"
             echo
