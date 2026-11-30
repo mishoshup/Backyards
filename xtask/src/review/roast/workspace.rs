@@ -118,13 +118,13 @@ prompts:
 review:
   confidence_floor: {CONFIDENCE_FLOOR}
 ",
-        endpoint = quote(&settings.endpoint),
-        model = quote(&settings.model),
-        finder = quote(&finder_path.display().to_string()),
-        verifier = quote(&verifier_path.display().to_string()),
+        endpoint = quote_as_yaml_double_quoted_scalar(&settings.endpoint),
+        model = quote_as_yaml_double_quoted_scalar(&settings.model),
+        finder = quote_as_yaml_double_quoted_scalar(&finder_path.display().to_string()),
+        verifier = quote_as_yaml_double_quoted_scalar(&verifier_path.display().to_string()),
     )
 }
 
-fn quote(value: &str) -> String {
+fn quote_as_yaml_double_quoted_scalar(value: &str) -> String {
     serde_json::Value::String(value.to_owned()).to_string()
 }

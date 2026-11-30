@@ -10,6 +10,7 @@ use crate::workspace::process::{
 };
 
 const MAXIMUM_STDOUT_BYTES: usize = 8 * 1024 * 1024;
+const BYTES_READ_TO_DETECT_OVERFLOW: usize = MAXIMUM_STDOUT_BYTES + 1;
 
 #[derive(Debug, Clone, Copy)]
 pub struct IsolatedCommand<'a> {
@@ -62,7 +63,7 @@ fn read_stdout_within_limit(
     stderr_drain: &mut Option<JoinHandle<Vec<u8>>>,
     description: &str,
 ) -> Result<Vec<u8>, GateError> {
-    read_or_discard(child, MAXIMUM_STDOUT_BYTES + 1, description).inspect_err(|_| {
+    read_or_discard(child, BYTES_READ_TO_DETECT_OVERFLOW, description).inspect_err(|_| {
         join_stderr_drain(stderr_drain.take());
     })
 }
