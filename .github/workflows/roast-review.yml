@@ -16,7 +16,7 @@ jobs:
     permissions:
       pull-requests: read
     if: >-
-      github.event.issue.pull_request && contains(github.event.comment.body, '/roast-review')
+      github.event.issue.pull_request && startsWith(github.event.comment.body, '/roast-review')
     runs-on: ubuntu-latest
     outputs:
       is_authorized: ${{ steps.gate.outputs.is_authorized }}
@@ -34,7 +34,7 @@ jobs:
           base_reference=$(gh api "repos/${REPOSITORY}/pulls/${PULL_REQUEST_NUMBER}" --jq .base.ref)
           echo "base_reference=${base_reference}" >> "${GITHUB_OUTPUT}"
           case "${ACTOR_ASSOCIATION}" in
-            OWNER|MEMBER|COLLABORATOR) is_trusted_actor=true ;;
+            OWNER) is_trusted_actor=true ;;
             *) is_trusted_actor=false ;;
           esac
           if [[ "${is_trusted_actor}" == true && "${head_repository}" == "${REPOSITORY}" ]]; then
