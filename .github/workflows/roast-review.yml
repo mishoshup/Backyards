@@ -116,7 +116,12 @@ jobs:
           else
             case "${EXIT_CODE}" in
               0) state=success; summary="No findings" ;;
-              1) state=failure; summary="Findings reported" ;;
+              1)
+                if grep -qE '^local review: [1-9][0-9]* violations?$' "${RUNNER_TEMP}/review.log"; then
+                  state=failure; summary="Findings reported"
+                else
+                  state=error; summary="Review did not complete"
+                fi ;;
               *) state=error; summary="Review did not complete" ;;
             esac
           fi
