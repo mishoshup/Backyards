@@ -94,3 +94,10 @@ fn rule_text_with_the_block_delimiter_is_rejected() {
     let error = compose_prompts(&core_prompts(), &rules).unwrap_err();
     assert!(matches!(error, RoastError::BlockDelimiterInRule { .. }));
 }
+
+#[test]
+fn null_stop_reason_and_fixed_code_still_parse() {
+    let output = r#"{"findings":[{"confidence":0.9,"description":"[PERF-01] slow","file":"f.rs","lines":[3],"fixed_code":null}],"incomplete":false,"stop_reason":null}"#;
+    let violations = parse_roast_violations(output).unwrap();
+    assert_eq!(violations.len(), 1);
+}

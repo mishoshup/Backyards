@@ -14,7 +14,7 @@ struct RoastReport {
     findings: Vec<RoastFinding>,
     #[serde(default, rename = "incomplete")]
     is_incomplete: bool,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "treat_null_as_default")]
     stop_reason: String,
 }
 
@@ -25,7 +25,7 @@ struct RoastFinding {
     file: String,
     #[serde(default, deserialize_with = "treat_null_as_default")]
     lines: Vec<u32>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "treat_null_as_default")]
     fixed_code: String,
 }
 

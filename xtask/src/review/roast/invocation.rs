@@ -158,17 +158,15 @@ fn combine_removal(
 }
 
 fn parse_or_report_diagnostics(capture: &CommandCapture) -> Result<Vec<Violation>, GateError> {
-    report_roast_diagnostics(&capture.stderr);
+    report_roast_diagnostics(&capture.stderr)?;
     parse_roast_violations(&capture.stdout).map_err(GateError::from)
 }
 
-fn report_roast_diagnostics(diagnostics: &str) {
-    if !diagnostics.trim().is_empty() {
-        drop(write_report_line(&format!(
-            "roast diagnostics: {}",
-            diagnostics.trim()
-        )));
+fn report_roast_diagnostics(diagnostics: &str) -> Result<(), GateError> {
+    if diagnostics.trim().is_empty() {
+        return Ok(());
     }
+    write_report_line(&format!("roast diagnostics: {}", diagnostics.trim()))
 }
 
 fn validate_roast_output(
