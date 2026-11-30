@@ -23,6 +23,10 @@ pub enum RoastError {
     CacheUnavailable { reason: String },
     #[error("rule {identifier} contains template syntax, which roast would evaluate")]
     TemplateSyntaxInRule { identifier: String },
+    #[error(
+        "rule {identifier} contains the rules block delimiter, which would end the rules early"
+    )]
+    BlockDelimiterInRule { identifier: String },
     #[error("roast output is not valid review JSON: {reason}")]
     OutputInvalid { reason: String },
     #[error("roast review finished incomplete: {reason}")]

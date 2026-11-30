@@ -3,6 +3,8 @@ use crate::review::roast::core_prompts::CorePrompts;
 use crate::review::roast::error::RoastError;
 
 const TEMPLATE_OPENING: &str = "{{";
+const RULE_BLOCK_OPENING: &str = "<backyards_rules>";
+const RULE_BLOCK_CLOSING: &str = "</backyards_rules>";
 const RULE_SEPARATOR: &str = "\n\n---\n\n";
 
 const FINDER_ADDENDUM: &str = "## Additional Backyards review rules
@@ -41,12 +43,13 @@ pub fn compose_prompts(
 }
 
 fn append_addendum(core: &str, addendum: &str, rule_text: &str) -> String {
-    format!("{core}\n\n{addendum}\n\n<backyards_rules>\n{rule_text}\n</backyards_rules>")
+    format!("{core}\n\n{addendum}\n\n{RULE_BLOCK_OPENING}\n{rule_text}\n{RULE_BLOCK_CLOSING}")
 }
 
 fn render_rules(rules: &[RuleFile]) -> Result<String, RoastError> {
     for rule in rules {
         reject_template_syntax(rule)?;
+        reject_block_delimiters(rule)?;
     }
     Ok(rules
         .iter()
@@ -58,6 +61,15 @@ fn render_rules(rules: &[RuleFile]) -> Result<String, RoastError> {
 fn reject_template_syntax(rule: &RuleFile) -> Result<(), RoastError> {
     if rule.content.contains(TEMPLATE_OPENING) {
         return Err(RoastError::TemplateSyntaxInRule {
+            identifier: rule.identifier.clone(),
+        });
+    }
+    Ok(())
+}
+
+fn reject_block_delimiters(rule: &RuleFile) -> Result<(), RoastError> {
+    if rule.content.contains(RULE_BLOCK_OPENING) || rule.content.contains(RULE_BLOCK_CLOSING) {
+        return Err(RoastError::BlockDelimiterInRule {
             identifier: rule.identifier.clone(),
         });
     }
