@@ -13,11 +13,16 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 10] = [
+const STAGES: [Stage; 11] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
         run: run_workflow_lint,
+    },
+    Stage {
+        name: "workflow security",
+        remedy: "edit the workflow lines reported by zizmor; never suppress dangerous-triggers",
+        run: run_workflow_security_check,
     },
     Stage {
         name: "policy",
@@ -133,6 +138,10 @@ fn run_workflow_lint(repository: &Repository) -> Result<(), GateError> {
     let workflows = list_workflow_paths(repository)?;
     let arguments: Vec<&str> = workflows.iter().map(String::as_str).collect();
     run_command(repository.root(), "actionlint", &arguments)
+}
+
+fn run_workflow_security_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(repository.root(), "zizmor", &[".github"])
 }
 
 fn list_workflow_paths(repository: &Repository) -> Result<Vec<String>, GateError> {
