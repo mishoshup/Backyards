@@ -1,0 +1,25 @@
+[package]
+name = "backyards"
+description = "Backyards command line interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+publish = false
+
+[dependencies]
+anstyle.workspace = true
+backyard.workspace = true
+clap.workspace = true
+gardens.workspace = true
+manifest.workspace = true
+manifest-json.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
