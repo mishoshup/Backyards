@@ -13,7 +13,7 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 9] = [
+const STAGES: [Stage; 10] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
@@ -38,6 +38,11 @@ const STAGES: [Stage; 9] = [
         name: "lint",
         remedy: "run `cargo clippy --workspace --all-targets` and fix the warnings",
         run: run_lint_check,
+    },
+    Stage {
+        name: "documentation",
+        remedy: "run `cargo doc --workspace --no-deps` and fix the reported rustdoc warnings",
+        run: run_documentation_check,
     },
     Stage {
         name: "unused dependencies",
@@ -170,6 +175,22 @@ fn run_unused_dependency_check(repository: &Repository) -> Result<(), GateError>
 
 fn run_typo_check(repository: &Repository) -> Result<(), GateError> {
     run_command(repository.root(), "typos", &[])
+}
+
+fn run_documentation_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &[
+            "doc",
+            "--workspace",
+            "--no-deps",
+            "--all-features",
+            "--locked",
+            "--config",
+            "build.rustdocflags=[\"-D\", \"warnings\"]",
+        ],
+    )
 }
 
 fn run_tests(repository: &Repository) -> Result<(), GateError> {
