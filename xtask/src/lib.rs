@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! formatting_toolchain {
     () => {
-        "nightly-2026-05-20"
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../rustfmt-toolchain"))
     };
 }
 
