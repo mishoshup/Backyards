@@ -71,7 +71,7 @@ const STAGES: [Stage; 11] = [
     },
 ];
 
-pub fn run_gate(repository: &Repository, should_keep_going: bool) -> Result<(), GateError> {
+pub(crate) fn run_gate(repository: &Repository, should_keep_going: bool) -> Result<(), GateError> {
     let failed = run_stages(repository, should_keep_going)?;
     if failed.is_empty() {
         Ok(())
@@ -122,15 +122,15 @@ fn run_stage(stage: &Stage, repository: &Repository) -> Result<bool, GateError> 
     }
 }
 
-pub fn run_policy(repository: &Repository) -> Result<(), GateError> {
+pub(crate) fn run_policy(repository: &Repository) -> Result<(), GateError> {
     report_findings("policy", &check_policy(repository)?)
 }
 
-pub fn run_architecture(repository: &Repository) -> Result<(), GateError> {
+pub(crate) fn run_architecture(repository: &Repository) -> Result<(), GateError> {
     report_findings("architecture", &check_architecture(repository)?)
 }
 
-pub fn report_check(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
+pub(crate) fn report_check(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
     report_findings(area, findings)
 }
 

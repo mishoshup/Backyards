@@ -20,16 +20,16 @@ impl Repository {
     }
 
     #[must_use]
-    pub fn root(&self) -> &Path {
+    pub(crate) fn root(&self) -> &Path {
         &self.root
     }
 
     #[must_use]
-    pub fn has_file(&self, relative: &Path) -> bool {
+    pub(crate) fn has_file(&self, relative: &Path) -> bool {
         self.root.join(relative).is_file()
     }
 
-    pub fn list_files(&self, extensions: &[&str]) -> Result<Vec<PathBuf>, GateError> {
+    pub(crate) fn list_files(&self, extensions: &[&str]) -> Result<Vec<PathBuf>, GateError> {
         let listing = self.run_git_listing(&[
             "ls-files",
             "--cached",
@@ -45,7 +45,7 @@ impl Repository {
             .collect())
     }
 
-    pub fn list_workspace_sources(&self) -> Result<Vec<PathBuf>, GateError> {
+    pub(crate) fn list_workspace_sources(&self) -> Result<Vec<PathBuf>, GateError> {
         Ok(self
             .list_files(&["rs"])?
             .into_iter()
@@ -53,12 +53,7 @@ impl Repository {
             .collect())
     }
 
-    pub fn is_tracked(&self, relative: &Path) -> Result<bool, GateError> {
-        let tracked = parse_listing(&self.run_git_listing(&["ls-files", "--cached", "-z"])?)?;
-        Ok(tracked.iter().any(|path| path == relative))
-    }
-
-    pub fn read_text(&self, relative: &Path) -> Result<String, GateError> {
+    pub(crate) fn read_text(&self, relative: &Path) -> Result<String, GateError> {
         self.read_confined(relative)
             .map_err(|source| GateError::ReadFile {
                 path: relative.to_path_buf(),
@@ -76,7 +71,7 @@ impl Repository {
         std::fs::read_to_string(resolved)
     }
 
-    pub fn list_crate_names(&self) -> Result<Vec<String>, GateError> {
+    pub(crate) fn list_crate_names(&self) -> Result<Vec<String>, GateError> {
         let directory = self.root.join(CRATES_DIRECTORY);
         if !directory.is_dir() {
             return Ok(Vec::new());
@@ -87,7 +82,7 @@ impl Repository {
     }
 
     #[must_use]
-    pub fn crate_manifest_path(crate_name: &str) -> PathBuf {
+    pub(crate) fn crate_manifest_path(crate_name: &str) -> PathBuf {
         Path::new(CRATES_DIRECTORY)
             .join(crate_name)
             .join("Cargo.toml")
@@ -114,7 +109,7 @@ impl Repository {
     }
 }
 
-pub fn compile_pattern(pattern: &str) -> Result<Regex, GateError> {
+pub(crate) fn compile_pattern(pattern: &str) -> Result<Regex, GateError> {
     Regex::new(pattern).map_err(|source| GateError::InvalidPattern {
         pattern: pattern.to_owned(),
         source,
@@ -136,7 +131,7 @@ fn parse_entry(entry: &[u8]) -> Result<PathBuf, GateError> {
 }
 
 #[must_use]
-pub fn has_extension(path: &Path, extensions: &[&str]) -> bool {
+pub(crate) fn has_extension(path: &Path, extensions: &[&str]) -> bool {
     path.extension()
         .and_then(|extension| extension.to_str())
         .is_some_and(|extension| extensions.contains(&extension))

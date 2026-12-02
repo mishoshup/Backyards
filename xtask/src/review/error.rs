@@ -53,41 +53,14 @@ pub enum ReviewError {
 
 impl ReviewError {
     #[must_use]
-    pub const fn unusable_environment(name: &'static str, error: &std::env::VarError) -> Self {
+    pub(crate) const fn unusable_environment(
+        name: &'static str,
+        error: &std::env::VarError,
+    ) -> Self {
         let reason = match error {
             std::env::VarError::NotPresent => "not set",
             std::env::VarError::NotUnicode(_) => "not valid unicode",
         };
         Self::MissingEnvironment { name, reason }
-    }
-
-    #[must_use]
-    pub const fn is_retryable(&self) -> bool {
-        const HTTP_TOO_MANY_REQUESTS: u16 = 429;
-        const HTTP_SERVER_ERROR_START: u16 = 500;
-        match self {
-            Self::ModelTimeout { .. } | Self::ModelConnection { .. } | Self::EmptyAnswer => true,
-            Self::ModelStatus { status, .. } => {
-                *status == HTTP_TOO_MANY_REQUESTS || *status >= HTTP_SERVER_ERROR_START
-            }
-            Self::DiffTooLarge { .. }
-            | Self::MalformedHunkHeader { .. }
-            | Self::MalformedDiff { .. }
-            | Self::NoRuleFiles { .. }
-            | Self::MissingRuleIdentifier { .. }
-            | Self::MissingRuleHeading { .. }
-            | Self::RuleFileTooLarge { .. }
-            | Self::ModelTruncated { .. }
-            | Self::ModelOutputTooLarge { .. }
-            | Self::InvalidAnswer { .. }
-            | Self::MalformedStreamEvent { .. }
-            | Self::ProgressWrite { .. }
-            | Self::UnknownStatusState { .. }
-            | Self::ReviewersFailed { .. }
-            | Self::FailureNotRecorded { .. }
-            | Self::CommentPagesExceeded { .. }
-            | Self::MissingEnvironment { .. }
-            | Self::Roast(_) => false,
-        }
     }
 }

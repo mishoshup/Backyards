@@ -35,7 +35,7 @@ pub fn plan_backyards(
 }
 
 #[must_use]
-pub fn plan_backyard(
+fn plan_backyard(
     specification: &BackyardSpecification,
     existing: Option<&ExistingBackyard>,
 ) -> BackyardAction {

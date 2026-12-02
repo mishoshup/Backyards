@@ -17,7 +17,7 @@ pub struct Finding {
 
 impl Finding {
     #[must_use]
-    pub const fn error(area: &'static str, message: String) -> Self {
+    pub(crate) const fn error(area: &'static str, message: String) -> Self {
         Self {
             area,
             severity: Severity::Error,
@@ -26,7 +26,7 @@ impl Finding {
     }
 
     #[must_use]
-    pub const fn warning(area: &'static str, message: String) -> Self {
+    pub(crate) const fn warning(area: &'static str, message: String) -> Self {
         Self {
             area,
             severity: Severity::Warning,
@@ -36,7 +36,7 @@ impl Finding {
 }
 
 #[must_use]
-pub fn pluralize(count: usize, singular: &str, plural: &str) -> String {
+pub(crate) fn pluralize(count: usize, singular: &str, plural: &str) -> String {
     let noun = if count == 1 { singular } else { plural };
     format!("{count} {noun}")
 }
@@ -53,7 +53,7 @@ pub fn write_report_line(message: &str) -> Result<(), GateError> {
     writeln!(std::io::stderr().lock(), "{message}").map_err(GateError::WriteReport)
 }
 
-pub fn report_findings(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
+pub(crate) fn report_findings(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
     let mut lines: Vec<String> = findings.iter().map(ToString::to_string).collect();
     lines.sort();
     for line in &lines {

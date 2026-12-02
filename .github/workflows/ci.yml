@@ -2,9 +2,16 @@ name: ci
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
+
+env:
+  # renovate: datasource=github-releases depName=astral-sh/hawk
+  HAWK_VERSION: 0.1.18
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,6 +39,36 @@ jobs:
           NEXTEST_PROFILE: ci
         run: cargo xtask check
 
+  hawk:
+    name: cargo hawk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.0"
+      RUSTC_BOOTSTRAP: "1"
+      CARGO_UNSTABLE_CHECKSUM_FRESHNESS: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+      - name: Install Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - uses: astral-sh/github-actions/rust-workspace-cache@61a5a2c7e0df1c0caf46fe5d1e74a4cb8a7205f8 # 2026.11.16.1
+        with:
+          target-directory: target/hawk
+          extra-target-directory: hawk-fragments
+          profile: |
+            debug
+            x86_64-unknown-linux-gnu/debug
+          prefix-key: hawk-workspace-${{ env.HAWK_VERSION }}
+          cache-bin: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
+      - name: Install hawk
+        run: cargo binstall --no-confirm --locked "cargo-hawk@${HAWK_VERSION}"
+      - name: Hawk
+        run: cargo hawk check -D warnings
+
   cargo-cooldowns:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -51,6 +88,7 @@ jobs:
     if: ${{ always() }}
     needs:
       - check
+      - hawk
       - cargo-cooldowns
     runs-on: ubuntu-latest
     timeout-minutes: 5
