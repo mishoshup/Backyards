@@ -145,6 +145,8 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
             "clippy",
             "--workspace",
             "--all-targets",
+            "--all-features",
+            "--locked",
             "--",
             "-D",
             "warnings",

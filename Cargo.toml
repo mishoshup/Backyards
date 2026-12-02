@@ -15,7 +15,6 @@ categories = ["command-line-utilities", "development-tools"]
 [workspace.dependencies]
 kernel = { path = "crates/kernel", version = "0.0.0" }
 manifest = { path = "crates/manifest", version = "0.0.0" }
-gardens = { path = "crates/gardens", version = "0.0.0" }
 clap = { version = "4", features = ["derive", "env"] }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
@@ -31,6 +30,9 @@ unused_must_use = "deny"
 let_underscore_drop = "deny"
 redundant_imports = "deny"
 unreachable_pub = "deny"
+
+[workspace.lints.cargo]
+unused_workspace_dependencies = "deny"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
@@ -82,13 +84,18 @@ use_self = "deny"
 redundant_pub_crate = "allow"
 
 [profile.dev]
+opt-level = 1
 debug = "line-tables-only"
-
-[profile.dev.package."*"]
-opt-level = 3
+lto = "off"
 
 [profile.release]
 codegen-units = 1
 strip = true
 lto = "fat"
 panic = "abort"
+
+[profile.profiling]
+inherits = "release"
+strip = false
+debug = "full"
+lto = false
