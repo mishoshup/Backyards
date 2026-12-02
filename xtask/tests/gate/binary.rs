@@ -1,6 +1,8 @@
-use std::process::{Command, Output};
+use std::process::Command;
+use std::process::Output;
 
-use crate::fixture::{CLEAN_MANIFEST, Fixture};
+use crate::fixture::CLEAN_MANIFEST;
+use crate::fixture::Fixture;
 
 fn run_xtask(fixture: &Fixture, arguments: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_xtask"))

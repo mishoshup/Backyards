@@ -1,4 +1,6 @@
-use manifest::{Manifest, ManifestReadError, ManifestReader};
+use manifest::Manifest;
+use manifest::ManifestReadError;
+use manifest::ManifestReader;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct JsonManifestReader;

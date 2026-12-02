@@ -3,8 +3,10 @@ use std::fmt;
 
 use crate::review::ReviewerMode;
 use crate::review::diff::AddedLines;
-use crate::review::model::{ReviewAnswer, Violation};
-use crate::review::prompt::{RuleFile, collect_allowed_rule_identifiers};
+use crate::review::model::ReviewAnswer;
+use crate::review::model::Violation;
+use crate::review::prompt::RuleFile;
+use crate::review::prompt::collect_allowed_rule_identifiers;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DropReason {
@@ -50,7 +52,7 @@ impl DroppedFinding {
 }
 
 #[must_use]
-pub fn validate_answer(
+pub(crate) fn validate_answer(
     answer: ReviewAnswer,
     mode: ReviewerMode,
     added: &AddedLines,

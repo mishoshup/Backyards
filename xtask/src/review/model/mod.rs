@@ -1,3 +1,6 @@
 mod schema;
 
-pub use schema::{Confidence, ReviewAnswer, Violation, parse_answer};
+pub use schema::Confidence;
+pub(crate) use schema::ReviewAnswer;
+pub use schema::Violation;
+pub(crate) use schema::parse_answer;

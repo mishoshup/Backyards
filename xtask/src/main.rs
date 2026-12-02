@@ -1,8 +1,9 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use clap::Parser;
-use xtask::command::{Cli, run_task};
+use clap::Parser as _;
+use xtask::command::Cli;
+use xtask::command::run_task;
 use xtask::report::write_report_line;
 use xtask::workspace::Repository;
 

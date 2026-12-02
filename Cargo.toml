@@ -15,7 +15,6 @@ categories = ["command-line-utilities", "development-tools"]
 [workspace.dependencies]
 kernel = { path = "crates/kernel", version = "0.0.0" }
 manifest = { path = "crates/manifest", version = "0.0.0" }
-gardens = { path = "crates/gardens", version = "0.0.0" }
 clap = { version = "4", features = ["derive", "env"] }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
@@ -28,6 +27,12 @@ ureq = { version = "3", features = ["json"] }
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
 unused_must_use = "deny"
+let_underscore_drop = "deny"
+redundant_imports = "deny"
+unreachable_pub = "deny"
+
+[workspace.lints.cargo]
+unused_workspace_dependencies = "deny"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
@@ -67,3 +72,30 @@ let_underscore_future = "deny"
 min_ident_chars = "deny"
 too_many_lines = "deny"
 cognitive_complexity = "deny"
+iter_over_hash_type = "deny"
+unused_trait_names = "deny"
+exit = "deny"
+get_unwrap = "deny"
+rc_buffer = "deny"
+empty_drop = "deny"
+empty_structs_with_brackets = "deny"
+rest_pat_in_fully_bound_structs = "deny"
+use_self = "deny"
+redundant_pub_crate = "allow"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+lto = "off"
+
+[profile.release]
+codegen-units = 1
+strip = true
+lto = "fat"
+panic = "abort"
+
+[profile.profiling]
+inherits = "release"
+strip = false
+debug = "full"
+lto = false

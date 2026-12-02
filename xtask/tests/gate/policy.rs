@@ -1,5 +1,9 @@
-use crate::fixture::{CLEAN_MANIFEST, Fixture, any_message_contains, error_messages};
 use xtask::checks::check_policy;
+
+use crate::fixture::CLEAN_MANIFEST;
+use crate::fixture::Fixture;
+use crate::fixture::any_message_contains;
+use crate::fixture::error_messages;
 
 fn clean_fixture() -> Fixture {
     let fixture = Fixture::create();

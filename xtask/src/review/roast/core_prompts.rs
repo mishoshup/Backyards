@@ -1,12 +1,17 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
 use std::time::Duration;
 
-use sha2::{Digest, Sha256};
+use sha2::Digest as _;
+use sha2::Sha256;
 
 use crate::report::GateError;
 use crate::review::error::ReviewError;
 use crate::review::roast::error::RoastError;
-use crate::review::roast::pinned::{FINDER_CORE, PinnedPrompt, ROAST_VERSION, VERIFIER_CORE};
+use crate::review::roast::pinned::FINDER_CORE;
+use crate::review::roast::pinned::PinnedPrompt;
+use crate::review::roast::pinned::ROAST_VERSION;
+use crate::review::roast::pinned::VERIFIER_CORE;
 
 const RAW_BASE_URL: &str = "https://raw.githubusercontent.com/bluesky-social/roast";
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30);
@@ -19,7 +24,7 @@ pub struct CorePrompts {
     pub verifier: String,
 }
 
-pub fn load_core_prompts() -> Result<CorePrompts, GateError> {
+pub(crate) fn load_core_prompts() -> Result<CorePrompts, GateError> {
     let cache = prepare_cache_directory()?;
     Ok(CorePrompts {
         finder: load_pinned_prompt(&cache, FINDER_CORE)?,

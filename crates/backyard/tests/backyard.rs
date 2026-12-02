@@ -1,7 +1,12 @@
-use backyard::{
-    BackyardAction, BackyardName, BackyardNameError, BackyardSpecification, BackyardsSection,
-    ExistingBackyard, Mismatch, Ownership, plan_backyards,
-};
+use backyard::BackyardAction;
+use backyard::BackyardName;
+use backyard::BackyardNameError;
+use backyard::BackyardSpecification;
+use backyard::BackyardsSection;
+use backyard::ExistingBackyard;
+use backyard::Mismatch;
+use backyard::Ownership;
+use backyard::plan_backyards;
 
 const EXAMPLE: &str = include_str!("../../../manifests/example.backyards.json");
 

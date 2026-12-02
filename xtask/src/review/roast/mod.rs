@@ -10,5 +10,6 @@ mod workspace;
 pub use core_prompts::CorePrompts;
 pub use error::RoastError;
 pub use findings::parse_roast_violations;
-pub use invocation::{RoastOptions, run_roast_review};
+pub(crate) use invocation::RoastOptions;
+pub(crate) use invocation::run_roast_review;
 pub use prompts::compose_prompts;

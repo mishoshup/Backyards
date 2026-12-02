@@ -1,0 +1,19 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommitTypeAll(chore)"],
+  semanticCommits: "enabled",
+  semanticCommitScope: "deps",
+  schedule: ["before 4am on monday"],
+  minimumReleaseAge: "7 days",
+  enabledManagers: ["github-actions", "cargo", "rust-toolchain"],
+  packageRules: [
+    {
+      matchManagers: ["github-actions"],
+      groupName: "GitHub Actions",
+    },
+    {
+      matchManagers: ["cargo"],
+      groupName: "Cargo dependencies",
+    },
+  ],
+}

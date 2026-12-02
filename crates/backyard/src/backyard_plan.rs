@@ -1,4 +1,8 @@
-use crate::{BackyardName, BackyardSpecification, BackyardsSection, ExistingBackyard, Ownership};
+use crate::BackyardName;
+use crate::BackyardSpecification;
+use crate::BackyardsSection;
+use crate::ExistingBackyard;
+use crate::Ownership;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Mismatch {

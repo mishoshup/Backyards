@@ -1,13 +1,19 @@
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::Parser;
+use clap::Subcommand;
 
 use crate::checks::check_commit_message_file;
-use crate::checks::{check_pull_request_description, check_pull_request_naming};
-use crate::command::{report_check, run_architecture, run_gate, run_policy};
+use crate::checks::check_pull_request_description;
+use crate::checks::check_pull_request_naming;
+use crate::command::report_check;
+use crate::command::run_architecture;
+use crate::command::run_gate;
+use crate::command::run_policy;
 use crate::report::Finding;
 use crate::report::GateError;
-use crate::review::{ReviewTask, run_review_task};
+use crate::review::ReviewTask;
+use crate::review::run_review_task;
 use crate::workspace::Repository;
 
 #[derive(Debug, Parser)]

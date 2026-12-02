@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
 
 use crate::report::GateError;
 use crate::review::error::ReviewError;

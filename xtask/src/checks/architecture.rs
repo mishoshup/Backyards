@@ -1,10 +1,13 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
+use std::path::PathBuf;
 
 use super::manifest_layers::check_manifests;
 use crate::report::Finding;
 use crate::report::GateError;
-use crate::report::{ScanRule, report_matching_lines};
-use crate::workspace::{Repository, compile_pattern};
+use crate::report::ScanRule;
+use crate::report::report_matching_lines;
+use crate::workspace::Repository;
+use crate::workspace::compile_pattern;
 
 const AREA: &str = "architecture";
 const CATCH_ALL_STEMS: [&str; 4] = ["utils", "helpers", "misc", "common"];

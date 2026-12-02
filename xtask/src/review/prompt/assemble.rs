@@ -1,6 +1,7 @@
 use crate::review::ReviewerMode;
 use crate::review::prompt::contract::OUTPUT_CONTRACT;
-use crate::review::prompt::rules::{RuleFile, build_rule_checklist};
+use crate::review::prompt::rules::RuleFile;
+use crate::review::prompt::rules::build_rule_checklist;
 
 #[must_use]
 pub fn build_system_prompt(instructions: &str, mode: ReviewerMode, rules: &[RuleFile]) -> String {

@@ -1,8 +1,10 @@
-use std::os::unix::fs::DirBuilderExt;
-use std::path::{Path, PathBuf};
+use std::os::unix::fs::DirBuilderExt as _;
+use std::path::Path;
+use std::path::PathBuf;
 
 use crate::report::GateError;
-use crate::review::prompt_file::{build_unique_temporary_path, write_private_file};
+use crate::review::prompt_file::build_unique_temporary_path;
+use crate::review::prompt_file::write_private_file;
 use crate::review::removal::report_removal_result;
 use crate::review::roast::pinned::API_KEY_VARIABLE;
 use crate::review::roast::prompts::ComposedPrompts;
@@ -13,18 +15,21 @@ const ROAST_CONFIG_VERSION: u32 = 1;
 const CONFIDENCE_FLOOR: f64 = 0.65;
 
 #[derive(Debug, Clone)]
-pub struct RoastSettings {
+pub(crate) struct RoastSettings {
     pub endpoint: String,
     pub model: String,
 }
 
-pub struct RoastWorkspace {
+pub(crate) struct RoastWorkspace {
     directory: PathBuf,
     is_removed: bool,
 }
 
 impl RoastWorkspace {
-    pub fn create(prompts: &ComposedPrompts, settings: &RoastSettings) -> Result<Self, GateError> {
+    pub(crate) fn create(
+        prompts: &ComposedPrompts,
+        settings: &RoastSettings,
+    ) -> Result<Self, GateError> {
         let directory = build_unique_directory();
         create_private_directory(&directory)?;
         let workspace = Self {
@@ -36,11 +41,11 @@ impl RoastWorkspace {
     }
 
     #[must_use]
-    pub fn config_path(&self) -> PathBuf {
+    pub(crate) fn config_path(&self) -> PathBuf {
         self.directory.join("config.yaml")
     }
 
-    pub fn remove(mut self) -> Result<(), GateError> {
+    pub(crate) fn remove(mut self) -> Result<(), GateError> {
         std::fs::remove_dir_all(&self.directory).map_err(|source| GateError::RemoveFile {
             path: self.directory.clone(),
             source,

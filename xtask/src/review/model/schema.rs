@@ -36,11 +36,11 @@ impl Violation {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ReviewAnswer {
+pub(crate) struct ReviewAnswer {
     pub violations: Vec<Violation>,
 }
 
-pub fn parse_answer(text: &str) -> Result<ReviewAnswer, ReviewError> {
+pub(crate) fn parse_answer(text: &str) -> Result<ReviewAnswer, ReviewError> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
         return Err(ReviewError::EmptyAnswer);

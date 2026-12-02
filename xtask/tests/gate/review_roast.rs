@@ -1,6 +1,9 @@
-use xtask::review::{
-    Confidence, CorePrompts, RoastError, RuleFile, compose_prompts, parse_roast_violations,
-};
+use xtask::review::Confidence;
+use xtask::review::CorePrompts;
+use xtask::review::RoastError;
+use xtask::review::RuleFile;
+use xtask::review::compose_prompts;
+use xtask::review::parse_roast_violations;
 
 fn rule(identifier: &str, content: &str) -> RuleFile {
     RuleFile {

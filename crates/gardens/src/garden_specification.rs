@@ -1,8 +1,11 @@
-use std::num::{NonZeroU8, NonZeroU32};
+use std::num::NonZeroU8;
+use std::num::NonZeroU32;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
+use serde::Serialize;
 
-use crate::{GardenName, NetworkPolicy};
+use crate::GardenName;
+use crate::NetworkPolicy;
 
 const DEFAULT_CPU_COUNT: NonZeroU8 = NonZeroU8::MIN;
 const DEFAULT_MEMORY_MEBIBYTES: u32 = 512;

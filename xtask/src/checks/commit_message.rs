@@ -2,7 +2,8 @@ use std::path::Path;
 
 use crate::report::Finding;
 use crate::report::GateError;
-use crate::workspace::{Repository, compile_pattern};
+use crate::workspace::Repository;
+use crate::workspace::compile_pattern;
 
 const AREA: &str = "commit message";
 const MAXIMUM_SUBJECT_LENGTH: usize = 72;

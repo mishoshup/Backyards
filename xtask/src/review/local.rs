@@ -2,31 +2,46 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::time::Instant;
 
-use crate::report::{GateError, pluralize, write_report_line};
+use crate::report::GateError;
+use crate::report::pluralize;
+use crate::report::write_report_line;
 use crate::review::ReviewerMode;
-use crate::review::diff::{read_local_diff, split_diff_into_shards};
+use crate::review::diff::read_local_diff;
+use crate::review::diff::split_diff_into_shards;
 use crate::review::model::parse_answer;
-use crate::review::pipeline::{ReviewContext, load_review_context};
-use crate::review::post::{ValidationOutcome, validate_answer};
+use crate::review::pipeline::ReviewContext;
+use crate::review::pipeline::load_review_context;
+use crate::review::post::ValidationOutcome;
+use crate::review::post::validate_answer;
 use crate::review::prompt::build_review_prompts;
 use crate::review::prompt_file::PromptFile;
 use crate::review::removal::keep_output_unless_removal_failed;
-use crate::review::roast::{RoastError, RoastOptions, run_roast_review};
-use crate::review::runner::{ReviewRunner, claude_tools};
-use crate::review::worker::{ReviewerResult, run_bounded_shards, run_each_reviewer_mode};
-use crate::workspace::{Repository, capture_command, capture_command_with_input_file};
+use crate::review::roast::RoastError;
+use crate::review::roast::RoastOptions;
+use crate::review::roast::run_roast_review;
+use crate::review::runner::ReviewRunner;
+use crate::review::runner::claude_tools;
+use crate::review::worker::ReviewerResult;
+use crate::review::worker::run_bounded_shards;
+use crate::review::worker::run_each_reviewer_mode;
+use crate::workspace::Repository;
+use crate::workspace::capture_command;
+use crate::workspace::capture_command_with_input_file;
 
 const MAXIMUM_SHARD_BYTES: usize = 30_000;
 const MAXIMUM_PARALLEL_SHARDS: usize = 6;
 
 #[derive(Debug, Clone)]
-pub struct LocalOptions {
+pub(crate) struct LocalOptions {
     pub base_reference: String,
     pub model: String,
     pub runner: ReviewRunner,
 }
 
-pub fn run_local_review(repository: &Repository, options: &LocalOptions) -> Result<(), GateError> {
+pub(crate) fn run_local_review(
+    repository: &Repository,
+    options: &LocalOptions,
+) -> Result<(), GateError> {
     let diff = read_local_diff(repository, &options.base_reference)?;
     let context = load_review_context(repository, diff)?;
     let outcomes = run_selected_runner(repository, options, &context);

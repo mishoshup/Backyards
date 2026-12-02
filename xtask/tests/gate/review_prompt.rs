@@ -1,8 +1,12 @@
+use xtask::review::ReviewerMode;
+use xtask::review::build_rule_checklist;
+use xtask::review::build_system_prompt;
+use xtask::review::build_user_prompt;
+use xtask::review::collect_allowed_rule_identifiers;
+use xtask::review::load_reviewer_instructions;
+use xtask::review::load_rule_files;
+
 use crate::fixture::Fixture;
-use xtask::review::{
-    ReviewerMode, build_rule_checklist, build_system_prompt, build_user_prompt,
-    collect_allowed_rule_identifiers, load_reviewer_instructions, load_rule_files,
-};
 
 const RULES_DIRECTORY: &str = ".agents/skills/rust-coding-standards/rules";
 

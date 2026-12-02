@@ -2,7 +2,8 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
-use crate::{BackyardName, BackyardSpecification};
+use crate::BackyardName;
+use crate::BackyardSpecification;
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(try_from = "Vec<BackyardSpecification>")]

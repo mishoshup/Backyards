@@ -1,21 +1,29 @@
-use crate::report::{GateError, write_report_line};
+use crate::report::GateError;
+use crate::report::write_report_line;
 use crate::review::ReviewerMode;
 use crate::review::diff::resolve_merge_base_commit;
 use crate::review::error::ReviewError;
-use crate::review::model::{ReviewAnswer, Violation};
+use crate::review::model::ReviewAnswer;
+use crate::review::model::Violation;
 use crate::review::pipeline::ReviewContext;
-use crate::review::post::{ValidationOutcome, validate_answer};
+use crate::review::post::ValidationOutcome;
+use crate::review::post::validate_answer;
 use crate::review::removal::keep_output_unless_removal_failed;
 use crate::review::roast::core_prompts::load_core_prompts;
 use crate::review::roast::error::RoastError;
 use crate::review::roast::findings::parse_roast_violations;
-use crate::review::roast::pinned::{API_KEY_VARIABLE, ROAST_PROGRAM, ROAST_VERSION};
+use crate::review::roast::pinned::API_KEY_VARIABLE;
+use crate::review::roast::pinned::ROAST_PROGRAM;
+use crate::review::roast::pinned::ROAST_VERSION;
 use crate::review::roast::prompts::compose_prompts;
 use crate::review::roast::rule_check::drop_invented_rule_identifiers;
-use crate::review::roast::workspace::{RoastSettings, RoastWorkspace};
-use crate::workspace::{
-    CommandCapture, IsolatedCommand, Repository, capture_command, capture_isolated_command,
-};
+use crate::review::roast::workspace::RoastSettings;
+use crate::review::roast::workspace::RoastWorkspace;
+use crate::workspace::CommandCapture;
+use crate::workspace::IsolatedCommand;
+use crate::workspace::Repository;
+use crate::workspace::capture_command;
+use crate::workspace::capture_isolated_command;
 
 const ENDPOINT_VARIABLE: &str = "REVIEW_BASE_URL";
 const DEFAULT_ENDPOINT: &str = "https://api.commandcode.ai/provider/v1";
@@ -36,12 +44,12 @@ const ACCEPTED_EXIT_CODES: [i32; 2] = [0, 1];
 const FINDER_DEADLINE: &str = "30m";
 
 #[derive(Debug, Clone)]
-pub struct RoastOptions {
+pub(crate) struct RoastOptions {
     pub base_reference: String,
     pub model: String,
 }
 
-pub fn run_roast_review(
+pub(crate) fn run_roast_review(
     repository: &Repository,
     options: &RoastOptions,
     context: &ReviewContext,

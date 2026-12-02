@@ -1,7 +1,9 @@
 use crate::checks::check_architecture;
 use crate::checks::check_policy;
+use crate::report::Finding;
 use crate::report::GateError;
-use crate::report::{Finding, report_findings, write_report_line};
+use crate::report::report_findings;
+use crate::report::write_report_line;
 use crate::workspace::Repository;
 use crate::workspace::run_command;
 
@@ -143,6 +145,8 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
             "clippy",
             "--workspace",
             "--all-targets",
+            "--all-features",
+            "--locked",
             "--",
             "-D",
             "warnings",
