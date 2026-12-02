@@ -78,6 +78,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "backyards"
+version = "0.0.0"
+dependencies = [
+ "anstyle",
+ "backyard",
+ "clap",
+ "gardens",
+ "manifest",
+ "manifest-json",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

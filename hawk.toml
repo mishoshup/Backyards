@@ -6,6 +6,11 @@ bin = "xtask"
 reason = "repository gate binary"
 
 [[production]]
+package = "backyards"
+bin = "backyards"
+reason = "command line interface shipped to users"
+
+[[production]]
 package = "kernel"
 lib = "kernel"
 reason = "internal library consumed only within this workspace"
