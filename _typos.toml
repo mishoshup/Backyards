@@ -1,0 +1,6 @@
+[files]
+extend-exclude = [".git/**"]
+ignore-hidden = false
+
+[default.extend-words]
+ratatui = "ratatui" # terminal UI crate name

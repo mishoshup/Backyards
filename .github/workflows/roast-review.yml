@@ -3,10 +3,14 @@ name: roast-review
 permissions: {}
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, ready_for_review]
-  issue_comment:
-    types: [created]
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: Pull request to review
+        required: true
+        type: string
 
 env:
   ROAST_VERSION: v1.5.3
@@ -18,9 +22,10 @@ jobs:
     permissions:
       pull-requests: read
     if: >-
-      (github.event_name == 'pull_request_target' && github.event.pull_request.draft != true) ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/roast-review'))
+      (github.event_name == 'pull_request' && github.event.pull_request.draft != true) ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       is_authorized: ${{ steps.gate.outputs.is_authorized }}
       base_reference: ${{ steps.gate.outputs.base_reference }}
@@ -30,8 +35,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
-          ACTOR_ASSOCIATION: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.author_association || github.event.comment.author_association }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request_number }}
+          ACTOR_ASSOCIATION: ${{ github.event_name == 'pull_request' && github.event.pull_request.author_association || (github.actor == github.repository_owner && 'OWNER' || 'NONE') }}
         run: |
           head_repository=$(gh api "repos/${REPOSITORY}/pulls/${PULL_REQUEST_NUMBER}" --jq .head.repo.full_name)
           base_reference=$(gh api "repos/${REPOSITORY}/pulls/${PULL_REQUEST_NUMBER}" --jq .base.ref)
@@ -55,7 +60,7 @@ jobs:
       pull-requests: write
       statuses: write
     concurrency:
-      group: roast-review-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: roast-review-${{ github.repository }}-${{ github.event.pull_request.number || inputs.pull_request_number }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -70,7 +75,7 @@ jobs:
       - name: Check out the pull request head as data with its history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
-          ref: refs/pull/${{ github.event.pull_request.number || github.event.issue.number }}/head
+          ref: refs/pull/${{ github.event.pull_request.number || inputs.pull_request_number }}/head
           path: pull-request
           fetch-depth: 0
           persist-credentials: false
@@ -88,7 +93,6 @@ jobs:
           echo "${ROAST_ARCHIVE_SHA256}  ${RUNNER_TEMP}/${ROAST_ARCHIVE}" | sha256sum --check
           mkdir "${RUNNER_TEMP}/roast"
           tar --extract --gzip --file "${RUNNER_TEMP}/${ROAST_ARCHIVE}" --directory "${RUNNER_TEMP}/roast" roast
-          echo "${RUNNER_TEMP}/roast" >> "${GITHUB_PATH}"
 
       - name: Run the roast review
         id: review
@@ -97,6 +101,7 @@ jobs:
           REVIEW_BASE_REFERENCE: ${{ needs.authorize.outputs.base_reference }}
         run: |
           set +e
+          export PATH="${RUNNER_TEMP}/roast:${PATH}"
           cargo run --quiet --manifest-path tooling/Cargo.toml -p xtask -- \
             --repository-root "${GITHUB_WORKSPACE}/pull-request" \
             review local --base "origin/${REVIEW_BASE_REFERENCE}" --runner roast \
@@ -107,7 +112,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request_number }}
           EXIT_CODE: ${{ steps.review.outputs.exit_code }}
         run: |
           head_sha=$(git -C pull-request rev-parse HEAD)

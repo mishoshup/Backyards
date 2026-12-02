@@ -13,11 +13,16 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 7] = [
+const STAGES: [Stage; 11] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
         run: run_workflow_lint,
+    },
+    Stage {
+        name: "workflow security",
+        remedy: "edit the workflow lines reported by zizmor; never suppress dangerous-triggers",
+        run: run_workflow_security_check,
     },
     Stage {
         name: "policy",
@@ -40,13 +45,28 @@ const STAGES: [Stage; 7] = [
         run: run_lint_check,
     },
     Stage {
+        name: "documentation",
+        remedy: "run `cargo doc --workspace --no-deps` and fix the reported rustdoc warnings",
+        run: run_documentation_check,
+    },
+    Stage {
+        name: "unused dependencies",
+        remedy: "run `cargo shear --fix` and review the removed dependencies",
+        run: run_unused_dependency_check,
+    },
+    Stage {
+        name: "typos",
+        remedy: "run `typos --write-changes` or add a legitimate word to `_typos.toml`",
+        run: run_typo_check,
+    },
+    Stage {
         name: "tests",
-        remedy: "run `cargo test --workspace` and fix the failures",
+        remedy: "run `cargo nextest run --workspace` and `cargo test --workspace --doc`, then fix the failures",
         run: run_tests,
     },
     Stage {
         name: "dependencies",
-        remedy: "run `cargo deny check` and resolve the reported advisories or licenses",
+        remedy: "run `cargo deny check` and resolve the reported advisories, licenses, sources or build scripts",
         run: run_dependency_check,
     },
 ];
@@ -120,6 +140,10 @@ fn run_workflow_lint(repository: &Repository) -> Result<(), GateError> {
     run_command(repository.root(), "actionlint", &arguments)
 }
 
+fn run_workflow_security_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(repository.root(), "zizmor", &[".github"])
+}
+
 fn list_workflow_paths(repository: &Repository) -> Result<Vec<String>, GateError> {
     Ok(repository
         .list_files(&["yml"])?
@@ -154,10 +178,71 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
     )
 }
 
+fn run_unused_dependency_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(repository.root(), "cargo", &["shear", "--deny-warnings"])
+}
+
+fn run_typo_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(repository.root(), "typos", &[])
+}
+
+fn run_documentation_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &[
+            "doc",
+            "--workspace",
+            "--no-deps",
+            "--all-features",
+            "--locked",
+            "--config",
+            "build.rustdocflags=[\"-D\", \"warnings\"]",
+        ],
+    )
+}
+
 fn run_tests(repository: &Repository) -> Result<(), GateError> {
-    run_command(repository.root(), "cargo", &["test", "--workspace"])
+    run_nextest(repository)?;
+    run_doctests(repository)
+}
+
+fn run_nextest(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &[
+            "nextest",
+            "run",
+            "--workspace",
+            "--all-features",
+            "--locked",
+        ],
+    )
+}
+
+fn run_doctests(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &["test", "--workspace", "--doc", "--all-features", "--locked"],
+    )
 }
 
 fn run_dependency_check(repository: &Repository) -> Result<(), GateError> {
-    run_command(repository.root(), "cargo", &["deny", "check"])
+    let results = [
+        run_dependency_check_of_kind(repository, "advisories"),
+        run_dependency_check_of_kind(repository, "licenses"),
+        run_dependency_check_of_kind(repository, "sources"),
+        run_dependency_check_of_kind(repository, "bans"),
+    ];
+    results.into_iter().collect()
+}
+
+fn run_dependency_check_of_kind(repository: &Repository, kind: &str) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &["deny", "--all-features", "check", kind],
+    )
 }
