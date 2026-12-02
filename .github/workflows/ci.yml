@@ -19,9 +19,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.100.0
         with:
           components: rustfmt, clippy
-      - uses: dtolnay/rust-toolchain@nightly-2026-05-20
-        with:
-          components: rustfmt
+      - name: Install the formatting toolchain
+        run: rustup toolchain install nightly-2026-05-20 --profile minimal --component rustfmt
       - uses: Swatinem/rust-cache@v2
       - uses: cargo-bins/cargo-binstall@main
       - name: Install cargo-deny
