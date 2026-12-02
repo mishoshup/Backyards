@@ -50,11 +50,7 @@ fn keep_going_names_every_failed_stage() {
         .lines()
         .find(|line| line.starts_with("failed stages:"))
         .unwrap();
-    assert!(report.contains(concat!(
-        "formatting: to fix, run `cargo +",
-        xtask::formatting_toolchain!(),
-        " fmt`"
-    )));
+    assert!(report.contains("formatting: to fix, run `cargo +nightly fmt`"));
     assert!(summary.contains("formatting"));
     assert!(summary.contains("lint"));
     assert!(summary.contains("tests"));

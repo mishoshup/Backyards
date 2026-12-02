@@ -5,17 +5,7 @@
   semanticCommitScope: "deps",
   schedule: ["before 4am on monday"],
   minimumReleaseAge: "7 days",
-  enabledManagers: ["github-actions", "cargo", "rust-toolchain", "custom.regex"],
-  customManagers: [
-    {
-      customType: "regex",
-      managerFilePatterns: ["/^rustfmt-toolchain$/"],
-      matchStrings: ["^(?<currentValue>nightly-\\d{4}-\\d{2}-\\d{2})"],
-      depNameTemplate: "rust",
-      datasourceTemplate: "rust-version",
-      versioningTemplate: "rust-release-channel",
-    },
-  ],
+  enabledManagers: ["github-actions", "cargo", "rust-toolchain"],
   packageRules: [
     {
       matchManagers: ["github-actions"],
@@ -24,11 +14,6 @@
     {
       matchManagers: ["cargo"],
       groupName: "Cargo dependencies",
-    },
-    {
-      matchFileNames: ["rustfmt-toolchain"],
-      groupName: "rustfmt nightly",
-      schedule: ["before 4am on the first day of the month"],
     },
   ],
 }
