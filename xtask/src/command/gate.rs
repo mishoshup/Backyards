@@ -41,7 +41,7 @@ const STAGES: [Stage; 7] = [
     },
     Stage {
         name: "tests",
-        remedy: "run `cargo test --workspace` and fix the failures",
+        remedy: "run `cargo nextest run --workspace` and `cargo test --workspace --doc`, then fix the failures",
         run: run_tests,
     },
     Stage {
@@ -155,7 +155,30 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
 }
 
 fn run_tests(repository: &Repository) -> Result<(), GateError> {
-    run_command(repository.root(), "cargo", &["test", "--workspace"])
+    run_nextest(repository)?;
+    run_doctests(repository)
+}
+
+fn run_nextest(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &[
+            "nextest",
+            "run",
+            "--workspace",
+            "--all-features",
+            "--locked",
+        ],
+    )
+}
+
+fn run_doctests(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &["test", "--workspace", "--doc", "--all-features", "--locked"],
+    )
 }
 
 fn run_dependency_check(repository: &Repository) -> Result<(), GateError> {

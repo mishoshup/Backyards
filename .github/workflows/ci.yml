@@ -23,9 +23,11 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
-      - name: Install cargo-deny
-        run: cargo binstall --no-confirm --locked cargo-deny
+      - name: Install cargo-deny and cargo-nextest
+        run: cargo binstall --no-confirm --locked cargo-deny cargo-nextest
       - name: Install actionlint and shellcheck
         run: brew install actionlint shellcheck
       - name: Gate
+        env:
+          NEXTEST_PROFILE: ci
         run: cargo xtask check
