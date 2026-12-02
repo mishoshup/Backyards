@@ -31,7 +31,7 @@ const STAGES: [Stage; 7] = [
     },
     Stage {
         name: "formatting",
-        remedy: "run `cargo +nightly fmt`",
+        remedy: "run `cargo fmt`",
         run: run_formatting_check,
     },
     Stage {
@@ -133,7 +133,7 @@ fn run_formatting_check(repository: &Repository) -> Result<(), GateError> {
     run_command(
         repository.root(),
         "cargo",
-        &["+nightly", "fmt", "--all", "--", "--check"],
+        &["fmt", "--all", "--", "--check"],
     )
 }
 
