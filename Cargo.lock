@@ -515,7 +515,6 @@ dependencies = [
 name = "manifest-json"
 version = "0.0.0"
 dependencies = [
- "kernel",
  "manifest",
  "serde",
  "serde_json",
