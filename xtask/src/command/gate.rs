@@ -230,10 +230,13 @@ fn run_doctests(repository: &Repository) -> Result<(), GateError> {
 }
 
 fn run_dependency_check(repository: &Repository) -> Result<(), GateError> {
-    run_dependency_check_of_kind(repository, "advisories")?;
-    run_dependency_check_of_kind(repository, "licenses")?;
-    run_dependency_check_of_kind(repository, "sources")?;
-    run_dependency_check_of_kind(repository, "bans")
+    let results = [
+        run_dependency_check_of_kind(repository, "advisories"),
+        run_dependency_check_of_kind(repository, "licenses"),
+        run_dependency_check_of_kind(repository, "sources"),
+        run_dependency_check_of_kind(repository, "bans"),
+    ];
+    results.into_iter().collect()
 }
 
 fn run_dependency_check_of_kind(repository: &Repository, kind: &str) -> Result<(), GateError> {
