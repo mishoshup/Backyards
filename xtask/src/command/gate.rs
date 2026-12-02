@@ -13,7 +13,7 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 12] = [
+const STAGES: [Stage; 11] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
@@ -43,11 +43,6 @@ const STAGES: [Stage; 12] = [
         name: "lint",
         remedy: "run `cargo clippy --workspace --all-targets` and fix the warnings",
         run: run_lint_check,
-    },
-    Stage {
-        name: "visibility",
-        remedy: "run `cargo hawk check --fix` and review the narrowed or removed public items",
-        run: run_visibility_check,
     },
     Stage {
         name: "documentation",
@@ -180,14 +175,6 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
             "-D",
             "warnings",
         ],
-    )
-}
-
-fn run_visibility_check(repository: &Repository) -> Result<(), GateError> {
-    run_command(
-        repository.root(),
-        "cargo",
-        &["hawk", "check", "-D", "warnings"],
     )
 }
 

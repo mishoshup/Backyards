@@ -1,11 +1,11 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  extends: ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommitTypeAll(chore)"],
+  extends: ["config:recommended", "helpers:pinGitHubActionDigests", "customManagers:githubActionsVersions",":semanticCommitTypeAll(chore)"],
   semanticCommits: "enabled",
   semanticCommitScope: "deps",
   schedule: ["before 4am on monday"],
   minimumReleaseAge: "7 days",
-  enabledManagers: ["github-actions", "cargo", "rust-toolchain"],
+  enabledManagers: ["github-actions", "cargo", "rust-toolchain", "custom.regex"],
   packageRules: [
     {
       matchManagers: ["github-actions"],
