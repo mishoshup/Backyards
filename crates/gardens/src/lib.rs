@@ -11,7 +11,6 @@ pub use garden_name::GardenName;
 pub use garden_name::GardenNameError;
 pub use garden_specification::GardenSpecification;
 pub use gardens_section::GardensSection;
-pub use gardens_section::GardensSectionError;
 pub use network_policy::NetworkPolicy;
 pub use plan::Plan;
 pub use plan::PlanAction;

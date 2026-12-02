@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
 
+env:
+  HAWK_VERSION: 0.1.18
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +28,10 @@ jobs:
       - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
       - name: Install gate tools
         run: cargo binstall --no-confirm --locked cargo-deny cargo-nextest cargo-shear typos-cli zizmor
+      - name: Install hawk
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf \
+            "https://github.com/astral-sh/hawk/releases/download/${HAWK_VERSION}/cargo-hawk-installer.sh" | sh
       - name: Install actionlint and shellcheck
         run: brew install actionlint shellcheck
       - name: Gate

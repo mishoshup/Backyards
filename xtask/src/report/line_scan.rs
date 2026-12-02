@@ -8,15 +8,19 @@ use crate::report::GateError;
 use crate::workspace::Repository;
 
 #[derive(Debug)]
-pub struct ScanRule<'rule> {
-    pub area: &'static str,
-    pub heading: &'rule str,
-    pub pattern: &'rule Regex,
+pub(crate) struct ScanRule<'rule> {
+    area: &'static str,
+    heading: &'rule str,
+    pattern: &'rule Regex,
 }
 
 impl<'rule> ScanRule<'rule> {
     #[must_use]
-    pub const fn new(area: &'static str, heading: &'rule str, pattern: &'rule Regex) -> Self {
+    pub(crate) const fn new(
+        area: &'static str,
+        heading: &'rule str,
+        pattern: &'rule Regex,
+    ) -> Self {
         Self {
             area,
             heading,
@@ -25,7 +29,7 @@ impl<'rule> ScanRule<'rule> {
     }
 }
 
-pub fn report_matching_lines(
+pub(crate) fn report_matching_lines(
     repository: &Repository,
     rule: &ScanRule,
     files: &[PathBuf],
@@ -39,7 +43,7 @@ pub fn report_matching_lines(
 }
 
 #[must_use]
-pub fn describe_matches(rule: &ScanRule, file: &Path, text: &str) -> Vec<Finding> {
+pub(crate) fn describe_matches(rule: &ScanRule, file: &Path, text: &str) -> Vec<Finding> {
     text.lines()
         .enumerate()
         .filter(|(_, line)| rule.pattern.is_match(line))

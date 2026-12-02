@@ -13,7 +13,7 @@ struct Stage {
     run: fn(&Repository) -> Result<(), GateError>,
 }
 
-const STAGES: [Stage; 11] = [
+const STAGES: [Stage; 12] = [
     Stage {
         name: "workflow lint",
         remedy: "edit the workflow lines reported by actionlint",
@@ -45,6 +45,11 @@ const STAGES: [Stage; 11] = [
         run: run_lint_check,
     },
     Stage {
+        name: "visibility",
+        remedy: "run `cargo hawk check --fix` and review the narrowed or removed public items",
+        run: run_visibility_check,
+    },
+    Stage {
         name: "documentation",
         remedy: "run `cargo doc --workspace --no-deps` and fix the reported rustdoc warnings",
         run: run_documentation_check,
@@ -71,7 +76,7 @@ const STAGES: [Stage; 11] = [
     },
 ];
 
-pub fn run_gate(repository: &Repository, should_keep_going: bool) -> Result<(), GateError> {
+pub(crate) fn run_gate(repository: &Repository, should_keep_going: bool) -> Result<(), GateError> {
     let failed = run_stages(repository, should_keep_going)?;
     if failed.is_empty() {
         Ok(())
@@ -122,15 +127,15 @@ fn run_stage(stage: &Stage, repository: &Repository) -> Result<bool, GateError> 
     }
 }
 
-pub fn run_policy(repository: &Repository) -> Result<(), GateError> {
+pub(crate) fn run_policy(repository: &Repository) -> Result<(), GateError> {
     report_findings("policy", &check_policy(repository)?)
 }
 
-pub fn run_architecture(repository: &Repository) -> Result<(), GateError> {
+pub(crate) fn run_architecture(repository: &Repository) -> Result<(), GateError> {
     report_findings("architecture", &check_architecture(repository)?)
 }
 
-pub fn report_check(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
+pub(crate) fn report_check(area: &'static str, findings: &[Finding]) -> Result<(), GateError> {
     report_findings(area, findings)
 }
 
@@ -175,6 +180,14 @@ fn run_lint_check(repository: &Repository) -> Result<(), GateError> {
             "-D",
             "warnings",
         ],
+    )
+}
+
+fn run_visibility_check(repository: &Repository) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &["hawk", "check", "-D", "warnings"],
     )
 }
 

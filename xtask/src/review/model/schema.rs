@@ -22,7 +22,7 @@ pub struct Violation {
 
 impl Violation {
     #[must_use]
-    pub fn describe_for_report(&self) -> String {
+    pub(crate) fn describe_for_report(&self) -> String {
         let marker = match self.confidence {
             Confidence::High => "",
             Confidence::Low => " (low confidence)",

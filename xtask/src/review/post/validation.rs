@@ -9,7 +9,7 @@ use crate::review::prompt::RuleFile;
 use crate::review::prompt::collect_allowed_rule_identifiers;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DropReason {
+pub(crate) enum DropReason {
     PathNotInDiff,
     LineNotAdded,
     UnknownRuleIdentifier,
@@ -28,7 +28,7 @@ impl fmt::Display for DropReason {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DroppedFinding {
+pub(crate) struct DroppedFinding {
     pub violation: Violation,
     pub reason: DropReason,
 }
@@ -37,7 +37,7 @@ const DROPPED_BODY_PREVIEW_CHARACTERS: usize = 300;
 
 impl DroppedFinding {
     #[must_use]
-    pub fn describe(&self) -> String {
+    pub(crate) fn describe(&self) -> String {
         let preview: String = self
             .violation
             .body
@@ -63,13 +63,13 @@ pub(crate) fn validate_answer(
 }
 
 #[derive(Debug, Default)]
-pub struct ValidationOutcome {
-    pub accepted: Vec<Violation>,
-    pub dropped: Vec<DroppedFinding>,
+pub(crate) struct ValidationOutcome {
+    pub(crate) accepted: Vec<Violation>,
+    pub(crate) dropped: Vec<DroppedFinding>,
 }
 
 #[must_use]
-pub fn validate_violations(
+fn validate_violations(
     violations: Vec<Violation>,
     mode: ReviewerMode,
     added: &AddedLines,

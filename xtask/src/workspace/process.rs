@@ -13,7 +13,11 @@ use crate::report::GateError;
 use crate::report::write_report_line;
 use crate::workspace::active_children::ActiveChild;
 
-pub fn run_command(directory: &Path, program: &str, arguments: &[&str]) -> Result<(), GateError> {
+pub(crate) fn run_command(
+    directory: &Path,
+    program: &str,
+    arguments: &[&str],
+) -> Result<(), GateError> {
     let description = describe_command(program, arguments);
     write_report_line(&format!("$ {description}"))?;
     let status = Command::new(program)
@@ -54,7 +58,7 @@ pub fn capture_command(
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-pub fn capture_command_with_input_file(
+pub(crate) fn capture_command_with_input_file(
     directory: &Path,
     program: &str,
     arguments: &[&str],
@@ -131,7 +135,7 @@ pub(super) fn ensure_accepted_exit(
     })
 }
 
-pub fn capture_command_limited(
+pub(crate) fn capture_command_limited(
     directory: &Path,
     program: &str,
     arguments: &[&str],

@@ -1,0 +1,52 @@
+preserve-uniform-field-visibility = true
+
+[[production]]
+package = "xtask"
+bin = "xtask"
+reason = "repository gate binary"
+
+[[production]]
+package = "kernel"
+lib = "kernel"
+reason = "internal library consumed only within this workspace"
+
+[[production]]
+package = "manifest"
+lib = "manifest"
+reason = "internal library consumed only within this workspace"
+
+[[production]]
+package = "manifest-json"
+lib = "manifest_json"
+reason = "internal library consumed only within this workspace"
+
+[[production]]
+package = "backyard"
+lib = "backyard"
+reason = "internal library consumed only within this workspace"
+
+[[production]]
+package = "gardens"
+lib = "gardens"
+reason = "internal library consumed only within this workspace"
+
+[[override]]
+lint = "hawk::unnecessary_public"
+crate = "gardens"
+item = "GardenBackendError"
+level = "expect"
+reason = "named by the gardens-boxlite adapter crate, which does not exist yet"
+
+[[override]]
+lint = "hawk::dead_public"
+crate = "gardens"
+item = "garden_backend::GardenBackendError::new"
+level = "expect"
+reason = "called by the gardens-boxlite adapter crate, which does not exist yet"
+
+[[override]]
+lint = "hawk::dead_public"
+crate = "gardens"
+item = "GardenBackend"
+level = "expect"
+reason = "implemented by the gardens-boxlite adapter crate, which does not exist yet"

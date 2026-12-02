@@ -36,7 +36,7 @@ impl From<&LocalArguments> for LocalOptions {
     }
 }
 
-pub fn run_review_task(task: &ReviewTask, repository: &Repository) -> Result<(), GateError> {
+pub(crate) fn run_review_task(task: &ReviewTask, repository: &Repository) -> Result<(), GateError> {
     match task {
         ReviewTask::Local(arguments) => run_local_review(repository, &arguments.into()),
     }

@@ -11,7 +11,7 @@ const SUBJECT_PATTERN: &str =
     r"^(feat|fix|docs|refactor|test|chore|build|ci|perf)\([a-z0-9-]+\): [a-z].*[^.]$";
 const TRAILER_PATTERN: &str = r"(?mi)^(Co-Authored-By|Claude-Session):";
 
-pub fn check_commit_message_file(
+pub(crate) fn check_commit_message_file(
     repository: &Repository,
     message_file: &Path,
 ) -> Result<Vec<Finding>, GateError> {

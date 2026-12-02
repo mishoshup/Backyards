@@ -6,10 +6,10 @@ use crate::review::prompt::load_rule_files;
 use crate::workspace::Repository;
 
 #[derive(Debug)]
-pub struct ReviewContext {
-    pub diff: String,
-    pub added: AddedLines,
-    pub rules: Vec<RuleFile>,
+pub(crate) struct ReviewContext {
+    pub(crate) diff: String,
+    pub(crate) added: AddedLines,
+    pub(crate) rules: Vec<RuleFile>,
 }
 
 pub(crate) fn load_review_context(
