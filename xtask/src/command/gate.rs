@@ -56,7 +56,7 @@ const STAGES: [Stage; 9] = [
     },
     Stage {
         name: "dependencies",
-        remedy: "run `cargo deny check` and resolve the reported advisories or licenses",
+        remedy: "run `cargo deny check` and resolve the reported advisories, licenses, sources or build scripts",
         run: run_dependency_check,
     },
 ];
@@ -200,5 +200,16 @@ fn run_doctests(repository: &Repository) -> Result<(), GateError> {
 }
 
 fn run_dependency_check(repository: &Repository) -> Result<(), GateError> {
-    run_command(repository.root(), "cargo", &["deny", "check"])
+    run_dependency_check_of_kind(repository, "advisories")?;
+    run_dependency_check_of_kind(repository, "licenses")?;
+    run_dependency_check_of_kind(repository, "sources")?;
+    run_dependency_check_of_kind(repository, "bans")
+}
+
+fn run_dependency_check_of_kind(repository: &Repository, kind: &str) -> Result<(), GateError> {
+    run_command(
+        repository.root(),
+        "cargo",
+        &["deny", "--all-features", "check", kind],
+    )
 }
