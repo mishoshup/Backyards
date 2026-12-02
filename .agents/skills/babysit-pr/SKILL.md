@@ -11,8 +11,8 @@ The loop runs the local review until clean first, then lets the one automatic CI
 
 1. The owner asks for the pull request to be babysat.
 2. Develop on a branch named `<type>/<short-description>` created from an up-to-date `main`. Run `cargo xtask check --keep-going` and `cargo xtask review local` after each change, fix every finding that holds against the source, and repeat until both are clean and the result is trusted. The local run is the main check, because each CI review spends the owner's review credits.
-3. When confident, make the last commit and push with `git push origin HEAD:refs/heads/<branch>`, then open the pull request or mark it ready for review. This starts the one automatic Roast review. A push starts no review: toggle draft or comment `/roast-review` (owner only). Commit subjects use `<type>(<scope>): <subject>`, at most 72 characters, no trailers.
-4. Read the `roast-review` status and the single review comment. If it is `success`, report to the owner and ask whether to merge. If findings hold, fix them with the local loop from step 2, push, and comment `/roast-review` so the status covers the fixed commit.
+3. When confident, make the last commit and push with `git push origin HEAD:refs/heads/<branch>`, then open the pull request or mark it ready for review. This starts the one automatic Roast review. A push starts no review: toggle draft or run `gh workflow run roast-review.yml -f pull_request_number=N` (owner only). Commit subjects use `<type>(<scope>): <subject>`, at most 72 characters, no trailers.
+4. Read the `roast-review` status and the single review comment. If it is `success`, report to the owner and ask whether to merge. If findings hold, fix them with the local loop from step 2, push, and run the `roast-review.yml` workflow again so the status covers the fixed commit.
 5. Report the final state to the owner and stop.
 
 ## Review threads
@@ -39,7 +39,7 @@ gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"THREAD_ID
 
 - Reply to a thread before resolving it. A resolved thread without a reply is incomplete.
 - A reply states the commit that fixed the finding or the evidence that it does not hold. It is plain prose.
-- Request a CI review with a comment that starts with `/roast-review`. Do not use `@` mentions, because they notify other accounts. The review does not run on every push.
+- Request a CI review with `gh workflow run roast-review.yml -f pull_request_number=N`. The review does not run on every push.
 - Confirm the account with `gh auth status`. It must be `mishoshup`.
 - A failing check that is not caused by the change is reported, not hidden. Do not merge over a failing required check.
 - When the review service returns an error such as insufficient balance, stop the loop and report it. Do not merge without a completed review.
